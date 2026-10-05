@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X-ray Toolbox — energy, edges, q, PDF, attenuation & SLD calculators</title>
+<meta name="description" content="A toolbox of X-ray calculators: energy/wavelength conversion, absorption edges & emission lines, 2θ/q/d-spacing, PDF reciprocal-real space, penetration depth, and scattering length density.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="16" cy="16" r="3" fill="currentColor" style="color:var(--accent)"/>
+        <ellipse cx="16" cy="16" rx="13" ry="5.5" stroke="var(--accent)" stroke-width="1.4"/>
+        <ellipse cx="16" cy="16" rx="13" ry="5.5" stroke="var(--amber)" stroke-width="1.4" transform="rotate(60 16 16)"/>
+        <ellipse cx="16" cy="16" rx="13" ry="5.5" stroke="var(--text-dim)" stroke-width="1.2" transform="rotate(120 16 16)"/>
+      </svg>
+      <div class="brand-text">
+        <strong>X-ray Toolbox</strong>
+        <span>Scattering &amp; PDF calculators</span>
+      </div>
+    </div>
+    <nav class="tabs" id="tab-nav">
+      <button data-tab="home" class="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12l8-7 8 7"/><path d="M6 10.5V20h12v-9.5"/></svg>
+        Home
+      </button>
+      <button data-tab="converter">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0"/></svg>
+        Energy / λ
+      </button>
+      <button data-tab="periodic-table">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="10.5" y="3" width="6" height="6" rx="1"/><rect x="18" y="3" width="3" height="6" rx="1"/><rect x="3" y="10.5" width="6" height="6" rx="1"/><rect x="10.5" y="10.5" width="6" height="6" rx="1"/></svg>
+        Edges &amp; Lines
+      </button>
+      <button data-tab="q-converter">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="9"/></svg>
+        2θ / q / d
+      </button>
+      <button data-tab="pdf-calculator">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 18c2 0 2-9 4-9s2 7 4 7 2-11 4-11 2 9 4 9 2-5 4-5"/></svg>
+        PDF r-space
+      </button>
+      <button data-tab="penetration">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12h6"/><path d="M8 5v14"/><path d="M13 5v14"/><path d="M8 5h5M8 19h5"/><path d="M13 12h5" stroke-dasharray="2 2"/><path d="M18 9l3 3-3 3"/></svg>
+        Penetration depth
+      </button>
+      <button data-tab="sld">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8c1.5-3 3-3 4.5 0s3 3 4.5 0 3-3 4.5 0 3 3 4.5 0"/><path d="M2 16c1.5-3 3-3 4.5 0s3 3 4.5 0 3-3 4.5 0 3 3 4.5 0" opacity="0.5"/></svg>
+        SLD
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============================= HOME ============================= -->
+  <section id="tab-home" class="tab-panel active">
+    <div class="hero hero-solo">
+      <div>
+        <div class="hero-eyebrow">X-RAY TOOLBOX</div>
+        <h1>Practical calculators for X-ray scattering &amp; spectroscopy</h1>
+        <p class="lede">Six small tools that come up constantly at the beamline and at the desk, across PXRD, SAXS, WAXS,
+          total scattering, and X-ray absorption spectroscopy (XAS / EXAFS / XANES) and fluorescence (XRF): converting
+          energy and wavelength, looking up absorption edges and emission lines, moving between 2θ, q and d-spacing
+          (with crystallite size), planning real-space resolution for total scattering measurements, estimating
+          penetration depth, and computing X-ray scattering length density.</p>
+      </div>
+    </div>
+
+    <div class="tool-grid" id="home-tool-grid">
+      <button class="tool-card" data-goto="converter">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0"/></svg></div>
+        <h3>Energy ↔ Wavelength</h3>
+        <p>Convert between photon energy and wavelength across the X-ray range, with common lab and synchrotron sources marked.</p>
+      </button>
+      <button class="tool-card" data-goto="periodic-table">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+        <h3>Edges &amp; Emission Lines</h3>
+        <p>A periodic table of X-ray absorption edges and fluorescence lines, sourced from the Elam/Ravel/Sieber database.</p>
+      </button>
+      <button class="tool-card" data-goto="q-converter">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="9.5"/></svg></div>
+        <h3>2θ ↔ q ↔ d-spacing</h3>
+        <p>Convert between scattering angle, momentum transfer and d-spacing, plus a Scherrer crystallite-size calculator.</p>
+      </button>
+      <button class="tool-card" data-goto="pdf-calculator">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 18c2 0 2-9 4-9s2 7 4 7 2-11 4-11 2 9 4 9 2-5 4-5"/></svg></div>
+        <h3>PDF Reciprocal ↔ Real Space</h3>
+        <p>Plan real-space resolution, Nyquist sampling and required Qmax for pair distribution function measurements.</p>
+      </button>
+      <button class="tool-card" data-goto="penetration">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4v16"/><path d="M9 4v16"/><path d="M4 4h5M4 20h5"/><path d="M13 12h7" stroke-dasharray="2 2"/><path d="M17 9l3 3-3 3"/></svg></div>
+        <h3>Penetration Depth</h3>
+        <p>Given a composition, density and energy: attenuation length, transmission, or required thickness.</p>
+      </button>
+      <button class="tool-card" data-goto="sld">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 9c1.5-3 3-3 4.5 0s3 3 4.5 0 3-3 4.5 0 3 3 4.5 0"/><path d="M2 16c1.5-3 3-3 4.5 0s3 3 4.5 0 3-3 4.5 0 3 3 4.5 0" opacity="0.5"/></svg></div>
+        <h3>Scattering Length Density</h3>
+        <p>Complex X-ray SLD from composition, density and energy — the same convention used in SasView.</p>
+      </button>
+    </div>
+  </section>
+
+  <!-- ============================= 1. CONVERTER ============================= -->
+  <section id="tab-converter" class="tab-panel">
+    <div class="panel-header">
+      <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0"/></svg></div>
+      <h1>Energy ↔ Wavelength Converter</h1>
+      <p class="lede">Convert between photon energy and wavelength anywhere in the X-ray range (roughly 0.1–100 Å / 100 eV–100 keV), and see where common lab and synchrotron sources sit.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Convert</h2>
+        <div class="field-row">
+          <div class="field">
+            <label for="conv-energy">Energy</label>
+            <input type="text" id="conv-energy" inputmode="decimal">
+          </div>
+          <div class="field unit-select">
+            <label>&nbsp;</label>
+            <select id="conv-energy-unit">
+              <option value="keV" selected>keV</option>
+              <option value="eV">eV</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="conv-wavelength">Wavelength</label>
+            <input type="text" id="conv-wavelength" inputmode="decimal">
+          </div>
+          <div class="field unit-select">
+            <label>&nbsp;</label>
+            <select id="conv-wavelength-unit">
+              <option value="A" selected>Å</option>
+              <option value="nm">nm</option>
+              <option value="pm">pm</option>
+            </select>
+          </div>
+        </div>
+        <div class="note" id="conv-range-note"></div>
+      </div>
+
+      <div class="card">
+        <h2>Nearby sources</h2>
+        <div id="conv-source-axis"></div>
+        <table id="conv-source-table">
+          <thead><tr><th>Source</th><th>Kα1</th><th>Kα2</th><th>Kβ1</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="note">Energies shown as keV (Å).</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>How it works</h2>
+      <p>The energy of an X-ray photon and its wavelength are related through the Planck–Einstein relation:</p>
+      <div class="katex-block">\[ E = \frac{hc}{\lambda} \quad\Longleftrightarrow\quad \lambda = \frac{hc}{E} \]</div>
+      <p>With <code>hc = 12.398419843320026 keV·Å</code> (CODATA), a convenient practical form is:</p>
+      <div class="katex-block">\[ E\,[\text{keV}] = \frac{12.3984}{\lambda\,[\text{Å}]} \]</div>
+      <p>Common laboratory X-ray tube anodes and their Kα1 lines are shown for reference; synchrotron sources typically span
+        a continuous range from a few keV (bending magnets) up to 100+ keV (high-energy undulators), tunable by monochromator.</p>
+      <div class="divider"></div>
+      <h2>Source &amp; further reading</h2>
+      <ul class="source-list">
+        <li>Emission line energies: <a href="https://xraydb.xrayabsorption.org/" target="_blank" rel="noopener">xraydb.xrayabsorption.org</a> — Elam, Ravel &amp; Sieber, <em>Radiation Physics and Chemistry</em> 63(2), 121–128 (2002).</li>
+        <li>Fundamental constants: <a href="https://physics.nist.gov/cgi-bin/cuu/Value?hcev" target="_blank" rel="noopener">CODATA / NIST</a>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================= 2. PERIODIC TABLE ============================= -->
+  <section id="tab-periodic-table" class="tab-panel">
+    <div class="panel-header">
+      <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+      <h1>X-ray Edges &amp; Emission Lines</h1>
+      <p class="lede">Click an element for its absorption edges and fluorescence emission lines. Optionally enter an energy to highlight which elements have an edge accessible below it — useful for planning resonant / anomalous scattering experiments.</p>
+    </div>
+
+    <div class="card">
+      <div class="field-row" style="max-width:560px;flex-wrap:wrap">
+        <div class="field">
+          <label for="pt-threshold">Highlight elements with an edge below (keV)</label>
+          <input type="text" id="pt-threshold" placeholder="e.g. 12.4" inputmode="decimal">
+        </div>
+        <div class="field unit-select" style="max-width:120px">
+          <label>Edge</label>
+          <select id="pt-threshold-level">
+            <option value="any">any</option>
+            <option value="K">K</option>
+            <option value="L1">L1</option>
+            <option value="L2">L2</option>
+            <option value="L3">L3</option>
+          </select>
+        </div>
+        <div class="field unit-select" style="max-width:140px">
+          <label>Units</label>
+          <div class="toggle-group" id="pt-unit-toggle">
+            <button data-unit="eV" class="active">eV</button>
+            <button data-unit="A">Å</button>
+          </div>
+        </div>
+      </div>
+      <div class="legend" id="pt-legend-data">
+        <span><span class="swatch" style="background:var(--bg-raised);border:1px solid var(--border-soft)"></span>has data</span>
+        <span><span class="swatch" style="background:var(--bg-raised);opacity:.3;border:1px solid var(--border-soft)"></span>no edge/line data</span>
+        <span><span class="swatch" style="background:var(--amber)"></span>edge below threshold</span>
+      </div>
+      <div class="legend" id="pt-legend-category"></div>
+      <div class="ptable-wrap"><div class="ptable" id="ptable-grid"></div></div>
+    </div>
+
+    <div class="card" id="pt-detail" style="display:none">
+      <h2 id="pt-detail-title">—</h2>
+
+      <h3>Mass attenuation coefficient across absorption edges</h3>
+      <div id="pt-plot"></div>
+
+      <div class="divider"></div>
+
+      <h3>Shell transitions</h3>
+      <div id="pt-diagram"></div>
+
+      <div class="divider"></div>
+
+      <div class="grid-2">
+        <div>
+          <h3>Absorption edges</h3>
+          <table id="pt-edges-table"><thead><tr><th>Edge</th><th id="pt-edges-energy-header">Energy (eV)</th><th>Fluor. yield</th><th>Jump ratio</th></tr></thead><tbody></tbody></table>
+        </div>
+        <div>
+          <h3>Emission lines</h3>
+          <table id="pt-lines-table"><thead><tr><th>Line</th><th>Transition</th><th id="pt-lines-energy-header">Energy (eV)</th><th>Rel. intensity</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>How it works</h2>
+      <p>An absorption edge is the photon energy at which a new photoabsorption channel opens — ejecting a core electron
+        from a given shell (K, L1, L2, L3, M1…). Just above the edge, absorption jumps sharply (by the <em>jump ratio</em>);
+        the <em>fluorescence yield</em> is the probability that the resulting core hole decays radiatively rather than by
+        Auger emission. Emission lines are named by shell notation (K-L3 → Kα1) or by the older Siegbahn notation (Kα1, Kβ1, Lα1, …)
+        used in the tables below.</p>
+      <div class="divider"></div>
+      <h2>Source &amp; further reading</h2>
+      <ul class="source-list">
+        <li><a href="https://xraydb.xrayabsorption.org/" target="_blank" rel="noopener">xraydb.xrayabsorption.org</a> — the interactive database this widget's data is drawn from.</li>
+        <li>Elam, W.T., Ravel, B.D., Sieber, J.R., <em>Radiation Physics and Chemistry</em> 63(2), 121–128 (2002), <a href="https://doi.org/10.1016/S0969-806X(01)00227-4" target="_blank" rel="noopener">doi:10.1016/S0969-806X(01)00227-4</a>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================= 3. Q CONVERTER ============================= -->
+  <section id="tab-q-converter" class="tab-panel">
+    <div class="panel-header">
+      <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="9.5"/></svg></div>
+      <h1>2θ ↔ q ↔ d-spacing</h1>
+      <p class="lede">Convert between scattering angle, momentum transfer q, and real-space d-spacing — one exact relation covers both wide-angle (WAXS) and small-angle (SAXS) scattering.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Inputs</h2>
+        <div class="field-row">
+          <div class="field">
+            <label for="q-energy">Energy</label>
+            <input type="text" id="q-energy" inputmode="decimal" value="17.4">
+          </div>
+          <div class="field unit-select">
+            <label>&nbsp;</label>
+            <select id="q-energy-unit"><option value="keV" selected>keV</option><option value="eV">eV</option></select>
+          </div>
+          <div class="field">
+            <label for="q-wavelength">Wavelength</label>
+            <input type="text" id="q-wavelength" inputmode="decimal">
+          </div>
+          <div class="field unit-select"><label>&nbsp;</label><select id="q-wavelength-unit"><option value="A" selected>Å</option><option value="nm">nm</option></select></div>
+        </div>
+        <div class="divider"></div>
+        <div class="toggle-group" id="q-mode-toggle">
+          <button data-mode="from2theta" class="active">From 2θ</button>
+          <button data-mode="fromq">From q</button>
+          <button data-mode="fromd">From d-spacing</button>
+        </div>
+        <div class="field" id="q-input-2theta"><label for="q-2theta">2θ (degrees)</label><input type="text" id="q-2theta" inputmode="decimal" value="20"></div>
+        <div class="field" id="q-input-q" style="display:none"><label for="q-qval">q (Å⁻¹)</label><input type="text" id="q-qval" inputmode="decimal"></div>
+        <div class="field" id="q-input-d" style="display:none"><label for="q-dval">d-spacing (Å)</label><input type="text" id="q-dval" inputmode="decimal"></div>
+      </div>
+
+      <div class="card">
+        <h2>Results</h2>
+        <div class="result-grid">
+          <div class="result-box"><div class="value" id="q-out-2theta">—</div><div class="label">2θ (deg)</div></div>
+          <div class="result-box"><div class="value" id="q-out-q">—</div><div class="label">q (Å⁻¹)</div></div>
+          <div class="result-box"><div class="value" id="q-out-d">—</div><div class="label">d-spacing (Å)</div></div>
+        </div>
+        <div class="note" id="q-approx-note"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Crystallite size (Scherrer equation)</h2>
+      <p class="lede" style="margin-bottom:14px">From a diffraction peak's width, estimate the mean crystallite size. Pick whichever axis your peak fitting reports the width in — 2θ or q — the calculation is done accordingly. Uses the wavelength set above.</p>
+      <div class="toggle-group" id="cs-mode-toggle">
+        <button data-mode="2theta" class="active">From 2θ</button>
+        <button data-mode="q">From q</button>
+      </div>
+      <div class="field-row" id="cs-input-2theta">
+        <div class="field"><label for="cs-2theta-pos">Peak position 2θ (deg)</label><input type="text" id="cs-2theta-pos" inputmode="decimal" value="20"></div>
+        <div class="field"><label for="cs-2theta-fwhm">FWHM Δ(2θ) (deg)</label><input type="text" id="cs-2theta-fwhm" inputmode="decimal" value="0.2"></div>
+      </div>
+      <div class="field-row" id="cs-input-q" style="display:none">
+        <div class="field"><label for="cs-q-fwhm">FWHM Δq (Å⁻¹)</label><input type="text" id="cs-q-fwhm" inputmode="decimal" value="0.05"></div>
+      </div>
+      <div class="field" style="max-width:160px"><label for="cs-k">Shape constant K</label><input type="text" id="cs-k" inputmode="decimal" value="0.9"></div>
+      <div class="result-grid">
+        <div class="result-box"><div class="value" id="cs-out-size">—</div><div class="label">Crystallite size D</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>How it works</h2>
+      <p>For elastic scattering at wavelength λ and scattering angle 2θ, the magnitude of the momentum transfer is exact
+        at any angle:</p>
+      <div class="katex-block">\[ q = \frac{4\pi \sin\theta}{\lambda} \]</div>
+      <p>This is related to the real-space periodicity (d-spacing) by Bragg's law:</p>
+      <div class="katex-block">\[ d = \frac{2\pi}{q} = \frac{\lambda}{2\sin\theta} \]</div>
+      <p>The Scherrer equation relates the width of a diffraction peak to the mean crystallite size D, using the FWHM
+        β (in radians of 2θ) at Bragg angle θ, and a shape constant K (≈0.9 for spherical crystallites):</p>
+      <div class="katex-block">\[ D = \frac{K\lambda}{\beta_{2\theta}\cos\theta} \]</div>
+      <p>The same relation, expressed directly in terms of the peak's FWHM in q (Δq), is angle-independent:</p>
+      <div class="katex-block">\[ D = \frac{2\pi K}{\Delta q} \]</div>
+      <p class="note warn">The Scherrer equation gives a lower-bound size estimate; instrumental broadening should be
+        deconvolved from the measured FWHM first, and it assumes broadening is dominated by finite crystallite size
+        rather than microstrain.</p>
+      <div class="divider"></div>
+      <h2>Source &amp; further reading</h2>
+      <ul class="source-list">
+        <li>B.E. Warren, <em>X-ray Diffraction</em>, Dover (1990) — standard derivation of q, Bragg's law and the Scherrer equation.</li>
+        <li>Als-Nielsen &amp; McMorrow, <em>Elements of Modern X-ray Physics</em>, Wiley — WAXS/SAXS conventions.</li>
+        <li>A.L. Patterson, <em>Phys. Rev.</em> 56, 978 (1939) — the Scherrer formula and the meaning of K.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================= 4. PDF CALCULATOR ============================= -->
+  <section id="tab-pdf-calculator" class="tab-panel">
+    <div class="panel-header">
+      <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 18c2 0 2-9 4-9s2 7 4 7 2-11 4-11 2 9 4 9 2-5 4-5"/></svg></div>
+      <h1>PDF Reciprocal ↔ Real Space</h1>
+      <p class="lede">For pair distribution function (total scattering) work: how the reachable Qmax sets your real-space resolution and how many independent structural features you can refine.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>From experiment geometry → resolution</h2>
+        <div class="field-row">
+          <div class="field"><label for="pdf-energy">Energy</label><input type="text" id="pdf-energy" inputmode="decimal"></div>
+          <div class="field unit-select"><label>&nbsp;</label><select id="pdf-energy-unit"><option value="keV" selected>keV</option><option value="eV">eV</option></select></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="pdf-wavelength">Wavelength</label><input type="text" id="pdf-wavelength" inputmode="decimal"></div>
+          <div class="field unit-select"><label>&nbsp;</label><select id="pdf-wavelength-unit"><option value="A" selected>Å</option><option value="nm">nm</option></select></div>
+        </div>
+        <div class="field"><label for="pdf-2theta-max">Max 2θ (deg)</label><input type="text" id="pdf-2theta-max" inputmode="decimal" value="25"></div>
+        <div class="field"><label for="pdf-rmax">Target Rmax (Å) <span class="pill">optional</span></label><input type="text" id="pdf-rmax" inputmode="decimal" value="30"></div>
+        <div class="result-grid">
+          <div class="result-box"><div class="value" id="pdf-out-qmax">—</div><div class="label">Qmax (Å⁻¹)</div></div>
+          <div class="result-box"><div class="value" id="pdf-out-dr">—</div><div class="label">Real-space resolution Δr (Å)</div></div>
+          <div class="result-box"><div class="value" id="pdf-out-nyquist">—</div><div class="label">Nyquist r-step (Å)</div></div>
+          <div class="result-box"><div class="value" id="pdf-out-npts">—</div><div class="label">Independent features to Rmax</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>From target resolution → required geometry</h2>
+        <div class="field"><label for="pdf-target-dr">Target real-space resolution Δr (Å)</label><input type="text" id="pdf-target-dr" inputmode="decimal" value="0.1"></div>
+        <label>Available energy <span class="pill">to find θmax</span></label>
+        <div class="field-row">
+          <div class="field"><input type="text" id="pdf-target-energy" inputmode="decimal"></div>
+          <div class="field unit-select"><select id="pdf-target-energy-unit"><option value="keV" selected>keV</option><option value="eV">eV</option></select></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><input type="text" id="pdf-target-wavelength" inputmode="decimal"></div>
+          <div class="field unit-select"><select id="pdf-target-wavelength-unit"><option value="A" selected>Å</option><option value="nm">nm</option></select></div>
+        </div>
+        <div class="result-grid">
+          <div class="result-box"><div class="value" id="pdf-out-qmax-req">—</div><div class="label">Required Qmax (Å⁻¹)</div></div>
+          <div class="result-box"><div class="value" id="pdf-out-2theta-req">—</div><div class="label">Required max 2θ (deg)</div></div>
+        </div>
+        <div class="note" id="pdf-req-note"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>How it works</h2>
+      <p>The PDF, G(r), is obtained from the total scattering structure function S(Q) by a sine Fourier transform. Because the
+        transform is truncated at a finite Qmax, real-space peaks are broadened and ripple-terminated with a resolution:</p>
+      <div class="katex-block">\[ \Delta r \approx \frac{\pi}{Q_{max}} \]</div>
+      <p>Nyquist–Shannon sampling means G(r) computed out to Rmax with this Qmax carries at most:</p>
+      <div class="katex-block">\[ N_{pts} \approx \frac{2}{\pi}\,Q_{max}\,R_{max} \]</div>
+      <p>independent pieces of structural information — a useful sanity check when deciding how many parameters a PDF fit can support.
+        Qmax itself is set by geometry through the same relation as widget 3:</p>
+      <div class="katex-block">\[ Q_{max} = \frac{4\pi \sin\theta_{max}}{\lambda} \]</div>
+      <div class="divider"></div>
+      <h2>Source &amp; further reading</h2>
+      <ul class="source-list">
+        <li>T. Egami &amp; S.J.L. Billinge, <em>Underneath the Bragg Peaks</em>, 2nd ed., Pergamon (2012) — real-space resolution and Nyquist sampling.</li>
+        <li>P. Juhás, C.L. Farrow, X. Yang, K.R. Knox, S.J.L. Billinge, <em>Acta Cryst. A</em> 71, 562–568 (2015), PDFgetX3 methodology.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================= 5. PENETRATION DEPTH ============================= -->
+  <section id="tab-penetration" class="tab-panel">
+    <div class="panel-header">
+      <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4v16"/><path d="M9 4v16"/><path d="M4 4h5M4 20h5"/><path d="M13 12h7" stroke-dasharray="2 2"/><path d="M17 9l3 3-3 3"/></svg></div>
+      <h1>Penetration Depth &amp; Attenuation</h1>
+      <p class="lede">Enter a chemical formula, density and energy: get the attenuation length, transmission through a given thickness, or the thickness needed for a target transmission — using real per-element attenuation data.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Material</h2>
+        <div class="field"><label for="pen-formula">Chemical formula</label><input type="text" id="pen-formula" value="SiO2" placeholder="e.g. Fe2O3, Ca(OH)2, Al0.5Ga0.5As"></div>
+        <div class="field"><label for="pen-density">Density (g/cm³)</label><input type="text" id="pen-density" inputmode="decimal" value="2.65"></div>
+        <div class="field-row">
+          <div class="field"><label for="pen-energy">Energy</label><input type="text" id="pen-energy" inputmode="decimal"></div>
+          <div class="field unit-select"><label>&nbsp;</label><select id="pen-energy-unit"><option value="keV" selected>keV</option><option value="eV">eV</option></select></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="pen-wavelength">Wavelength</label><input type="text" id="pen-wavelength" inputmode="decimal"></div>
+          <div class="field unit-select"><label>&nbsp;</label><select id="pen-wavelength-unit"><option value="A" selected>Å</option><option value="nm">nm</option><option value="pm">pm</option></select></div>
+        </div>
+        <div class="note" id="pen-formula-note"></div>
+      </div>
+
+      <div class="card">
+        <h2>Attenuation</h2>
+        <div class="result-grid">
+          <div class="result-box"><div class="value" id="pen-out-muoverrho">—</div><div class="label">μ/ρ (cm²/g)</div></div>
+          <div class="result-box"><div class="value" id="pen-out-mu">—</div><div class="label">μ (cm⁻¹)</div></div>
+          <div class="result-box"><div class="value" id="pen-out-1e">—</div><div class="label">1/e attenuation length</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Thickness → transmission</h2>
+        <div class="field"><label for="pen-thickness">Thickness (µm)</label><input type="text" id="pen-thickness" inputmode="decimal" value="50"></div>
+        <div class="result-box"><div class="value" id="pen-out-transmission">—</div><div class="label">Transmission I/I₀</div></div>
+      </div>
+      <div class="card">
+        <h2>Target transmission → thickness</h2>
+        <div class="field"><label for="pen-target-t">Target transmission I/I₀ (0–1)</label><input type="text" id="pen-target-t" inputmode="decimal" value="0.1"></div>
+        <div class="result-box"><div class="value" id="pen-out-target-thickness">—</div><div class="label">Required thickness</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>How it works</h2>
+      <p>For a compound, the mass attenuation coefficient is the mass-fraction-weighted sum of its elemental values:</p>
+      <div class="katex-block">\[ \left(\frac{\mu}{\rho}\right)_{\!compound} = \sum_i w_i \left(\frac{\mu}{\rho}\right)_{\!i} \]</div>
+      <p>Beer–Lambert attenuation through a thickness t then gives the linear attenuation coefficient, transmission and
+        1/e attenuation (penetration) length:</p>
+      <div class="katex-block">\[ \mu = \rho\left(\frac{\mu}{\rho}\right)_{\!compound}, \qquad \frac{I}{I_0} = e^{-\mu t}, \qquad \ell_{1/e} = \frac{1}{\mu} \]</div>
+      <p class="note warn">μ/ρ here is the photoelectric + incoherent (Compton) mass attenuation coefficient; coherent (Rayleigh)
+        scattering is not included, consistent with the underlying tabulation. This is usually a small correction except
+        at low Z and higher energy.</p>
+      <div class="divider"></div>
+      <h2>Source &amp; further reading</h2>
+      <ul class="source-list">
+        <li>C.T. Chantler, <em>J. Phys. Chem. Ref. Data</em> 24, 71 (1995) &amp; NIST tables, as tabulated in <a href="https://xraydb.xrayabsorption.org/" target="_blank" rel="noopener">xraydb.xrayabsorption.org</a>.</li>
+        <li><a href="https://physics.nist.gov/PhysRefData/XrayMassCoef/cover.html" target="_blank" rel="noopener">NIST X-Ray Mass Attenuation Coefficients</a> — reference tables for cross-checking.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================= 6. SLD ============================= -->
+  <section id="tab-sld" class="tab-panel">
+    <div class="panel-header">
+      <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 9c1.5-3 3-3 4.5 0s3 3 4.5 0 3-3 4.5 0 3 3 4.5 0"/><path d="M2 16c1.5-3 3-3 4.5 0s3 3 4.5 0 3-3 4.5 0 3 3 4.5 0" opacity="0.5"/></svg></div>
+      <h1>X-ray Scattering Length Density</h1>
+      <p class="lede">Complex X-ray SLD from composition, density and energy — the same convention SasView uses, including anomalous dispersion near absorption edges.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Material</h2>
+        <div class="field"><label for="sld-formula">Chemical formula</label><input type="text" id="sld-formula" value="SiO2" placeholder="e.g. Fe2O3, Ca(OH)2"></div>
+        <div class="field"><label for="sld-density">Density (g/cm³)</label><input type="text" id="sld-density" inputmode="decimal" value="2.65"></div>
+        <div class="field-row">
+          <div class="field"><label for="sld-energy">Energy</label><input type="text" id="sld-energy" inputmode="decimal"></div>
+          <div class="field unit-select"><label>&nbsp;</label><select id="sld-energy-unit"><option value="keV" selected>keV</option><option value="eV">eV</option></select></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="sld-wavelength">Wavelength</label><input type="text" id="sld-wavelength" inputmode="decimal"></div>
+          <div class="field unit-select"><label>&nbsp;</label><select id="sld-wavelength-unit"><option value="A" selected>Å</option><option value="nm">nm</option><option value="pm">pm</option></select></div>
+        </div>
+        <div class="note" id="sld-formula-note"></div>
+      </div>
+
+      <div class="card">
+        <h2>Scattering length density</h2>
+        <div class="result-grid">
+          <div class="result-box"><div class="value" id="sld-out-real">—</div><div class="label">Re(SLD) ×10⁻⁶ Å⁻²</div></div>
+          <div class="result-box"><div class="value" id="sld-out-imag">—</div><div class="label">Im(SLD) ×10⁻⁶ Å⁻²</div></div>
+        </div>
+        <div class="note" id="sld-edge-note"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>How it works</h2>
+      <p>Each atom's forward X-ray scattering factor is energy-dependent near its absorption edges (anomalous dispersion):</p>
+      <div class="katex-block">\[ f(E) = \big(Z + f_1'(E)\big) + i f_2(E) \]</div>
+      <p>The complex scattering length density of a material of mass density ρ and molar mass M, with nᵢ atoms of each
+        element per formula unit, is:</p>
+      <div class="katex-block">\[ \rho_{SLD}(E) = r_e \frac{N_A \rho}{M} \sum_i n_i \Big[\big(Z_i + f_{1,i}'(E)\big) + i f_{2,i}(E)\Big] \]</div>
+      <p>with \( r_e = 2.8179403227\times10^{-5} \) Å the classical electron radius. Far from any edge, \( f_1' \to 0 \)
+        and this reduces to the familiar electron-density SLD; near an edge, \( f_1' \) and \( f_2 \) can shift the real
+        and imaginary parts substantially — useful for resonant / anomalous contrast experiments.</p>
+      <div class="divider"></div>
+      <h2>Source &amp; further reading</h2>
+      <ul class="source-list">
+        <li><a href="https://www.sasview.org/" target="_blank" rel="noopener">SasView</a> SLD calculator — same f1/f2-based convention.</li>
+        <li>C.T. Chantler, <em>J. Phys. Chem. Ref. Data</em> 24, 71 (1995), as tabulated in <a href="https://xraydb.xrayabsorption.org/" target="_blank" rel="noopener">xraydb.xrayabsorption.org</a>.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div>
+      X-ray reference data (edges, emission lines, f1/f2, attenuation) from the
+      <a href="https://xraydb.xrayabsorption.org/" target="_blank" rel="noopener">XrayDB</a> project
+      (Elam, Ravel &amp; Sieber 2002; Chantler 1995 / NIST), released public domain (CC0).
+    </div>
+    <div>Built with <a href="https://claude.com" target="_blank" rel="noopener">Claude</a>.</div>
+  </div>
+</footer>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/contrib/auto-render.min.js"></script>
+<script src="data/elements.js"></script>
+<script src="data/edges.js"></script>
+<script src="data/lines.js"></script>
+<script src="data/sources.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/widgets/converter.js"></script>
+<script src="js/widgets/periodic-table.js"></script>
+<script src="js/widgets/q-converter.js"></script>
+<script src="js/widgets/pdf-calculator.js"></script>
+<script src="js/widgets/penetration.js"></script>
+<script src="js/widgets/sld.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
