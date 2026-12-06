@@ -245,22 +245,81 @@
       });
     }
 
-    function renderTables(sym) {
-      const el = bySymbol[sym];
-      edgesHeader.textContent = ptUnit === "A" ? "Wavelength (Å)" : "Energy (eV)";
-      linesHeader.textContent = ptUnit === "A" ? "Wavelength (Å)" : "Energy (eV)";
+    // ---- edge / line tables: click a header to sort ----------------------------------------
+    const levelRank = (lv) => "KLMNOP".indexOf(lv[0]) * 100 + (parseInt(lv.slice(1), 10) || 0);
+    const sortEdges = { key: "energy", dir: -1 };
+    const sortLines = { key: "intensity", dir: -1 };
 
-      const edges = (edgesData[sym] || []).slice().sort((a, b) => b.energy - a.energy);
+    function edgeColumns() {
+      const unitLabel = ptUnit === "A" ? "Wavelength (Å)" : "Energy (eV)";
+      return [
+        { key: "level", label: "Edge", get: (e) => levelRank(e.level) },
+        { key: "energy", label: unitLabel, get: (e) => (ptUnit === "A" ? XU.energyKeVToWavelengthA(e.energy / 1000) : e.energy) },
+        { key: "fy", label: "Fluor. yield", get: (e) => e.fluorescenceYield },
+        { key: "jump", label: "Jump ratio", get: (e) => e.jumpRatio },
+      ];
+    }
+    function lineColumns() {
+      const unitLabel = ptUnit === "A" ? "Wavelength (Å)" : "Energy (eV)";
+      return [
+        { key: "line", label: "Line", get: (l) => l.siegbahn },
+        { key: "iupac", label: "Transition", get: (l) => l.iupac },
+        { key: "energy", label: unitLabel, get: (l) => (ptUnit === "A" ? XU.energyKeVToWavelengthA(l.energy / 1000) : l.energy) },
+        { key: "intensity", label: "Rel. intensity", get: (l) => l.intensity },
+      ];
+    }
+
+    function sortRows(rows, cols, state) {
+      const col = cols.find((c) => c.key === state.key) || cols[0];
+      const val = (r) => col.get(r);
+      return rows.slice().sort((x, y) => {
+        const a = val(x), b = val(y);
+        if (a == null && b == null) return 0;
+        if (a == null) return 1;                       // missing values always last
+        if (b == null) return -1;
+        const c = typeof a === "string" ? a.localeCompare(b) : a - b;
+        return state.dir * c;
+      });
+    }
+
+    function renderHeader(table, cols, state, rerender) {
+      const tr = document.createElement("tr");
+      cols.forEach((c) => {
+        const th = document.createElement("th");
+        th.style.cursor = "pointer";
+        th.style.userSelect = "none";
+        th.title = "Click to sort";
+        const arrow = state.key === c.key ? (state.dir > 0 ? " \u25b2" : " \u25bc") : "";
+        th.innerHTML = c.label + '<span style="font-size:.7em;color:var(--amber)">' + arrow + "</span>";
+        th.addEventListener("click", () => {
+          if (state.key === c.key) state.dir = -state.dir;
+          else { state.key = c.key; state.dir = c.key === "level" || c.key === "line" || c.key === "iupac" ? 1 : (c.key === "energy" && ptUnit === "A" ? 1 : -1); }
+          rerender();
+        });
+        tr.appendChild(th);
+      });
+      const thead = table.querySelector("thead");
+      thead.innerHTML = "";
+      thead.appendChild(tr);
+    }
+
+    function renderTables(sym) {
+      const edgeCols = edgeColumns(), lineCols = lineColumns();
+      const edgesTable = edgesBody.closest("table"), linesTable = linesBody.closest("table");
+      renderHeader(edgesTable, edgeCols, sortEdges, () => renderTables(sym));
+      renderHeader(linesTable, lineCols, sortLines, () => renderTables(sym));
+
+      const edges = sortRows(edgesData[sym] || [], edgeCols, sortEdges);
       edgesBody.innerHTML = edges
-        .map((e) => `<tr><td>${XU.edgeHTML(e.level)}</td><td>${fmtEnergy(e.energy, ptUnit)}</td><td>${e.fluorescenceYield != null ? XU.numSpan(Number(e.fluorescenceYield).toFixed(6)) : "—"}</td><td>${e.jumpRatio != null ? XU.numSpan(Number(e.jumpRatio).toFixed(3)) : "—"}</td></tr>`)
+        .map((e) => `<tr><td>${XU.edgeHTML(e.level)}</td><td>${fmtEnergy(e.energy, ptUnit)}</td><td>${e.fluorescenceYield != null ? XU.numSpan(Number(e.fluorescenceYield).toFixed(6)) : "\u2014"}</td><td>${e.jumpRatio != null ? XU.numSpan(Number(e.jumpRatio).toFixed(3)) : "\u2014"}</td></tr>`)
         .join("") || `<tr><td colspan="4">No edge data</td></tr>`;
 
-      const lines = (linesData[sym] || []).slice().sort((a, b) => b.intensity - a.intensity);
+      const lines = sortRows(linesData[sym] || [], lineCols, sortLines);
       linesBody.innerHTML = lines
         .map((l) => `<tr><td>${XU.lineHTML(l.siegbahn)}</td><td>${XU.iupacHTML(l.iupac)}</td><td>${fmtEnergy(l.energy, ptUnit)}</td><td>${XU.numSpan(Number(l.intensity).toFixed(6))}</td></tr>`)
         .join("") || `<tr><td colspan="4">No line data</td></tr>`;
-      XU.alignTable(edgesBody.closest("table"));
-      XU.alignTable(linesBody.closest("table"));
+      XU.alignTable(edgesTable);
+      XU.alignTable(linesTable);
     }
 
     function showDetail(sym) {
