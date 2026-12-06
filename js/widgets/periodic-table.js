@@ -77,7 +77,7 @@
         const up = idx % 2 === 0;
         const ty = up ? padT + 12 : H - padB - 8;
         edgeMarkers += `<line x1="${px}" y1="${padT}" x2="${px}" y2="${H - padB}" stroke="var(--amber)" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.8"/>
-          <text x="${px}" y="${ty}" fill="var(--amber)" font-size="11" font-weight="600" font-family="var(--mono)" text-anchor="middle">${e.level}</text>`;
+          <text x="${px}" y="${ty}" fill="var(--amber)" font-size="11" font-weight="600" font-family="var(--mono)" text-anchor="middle">${XU.edgeSVG(e.level)}</text>`;
       });
 
       const uid = "p" + Math.random().toString(36).slice(2, 8);
@@ -157,7 +157,7 @@
       if (!(holeShell in rowY) || !(sourceShell in rowY) || holeShell === sourceShell) return;
       const x = padL + 36 + (top.length > 1 ? (i * innerW) / (top.length - 1) : innerW / 2);
       const y1 = rowY[sourceShell], y2 = rowY[holeShell];
-      const label = XU.formatSiegbahn(l.siegbahn);
+      const label = XU.lineSVG(l.siegbahn);
       arrows += `<line x1="${x}" y1="${y1 + 5}" x2="${x}" y2="${y2 - 5}" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#pt-arrowhead)" opacity="0.85"/>`;
       arrows += `<text x="${x + 8}" y="${(y1 + y2) / 2}" fill="var(--accent)" font-size="11.5" font-family="var(--mono)" text-anchor="start">${label}</text>`;
     });
@@ -187,6 +187,7 @@
     const diagramContainer = document.getElementById("pt-diagram");
     const thresholdInput = document.getElementById("pt-threshold");
     const thresholdLevel = document.getElementById("pt-threshold-level");
+    const thresholdMode = document.getElementById("pt-threshold-mode");
     const unitToggle = document.getElementById("pt-unit-toggle");
     const categoryLegend = document.getElementById("pt-legend-category");
 
@@ -250,12 +251,12 @@
 
       const edges = (edgesData[sym] || []).slice().sort((a, b) => b.energy - a.energy);
       edgesBody.innerHTML = edges
-        .map((e) => `<tr><td>${e.level}</td><td>${fmtEnergy(e.energy, ptUnit)}</td><td>${e.fluorescenceYield ?? "—"}</td><td>${e.jumpRatio ?? "—"}</td></tr>`)
+        .map((e) => `<tr><td>${XU.edgeHTML(e.level)}</td><td>${fmtEnergy(e.energy, ptUnit)}</td><td>${e.fluorescenceYield ?? "—"}</td><td>${e.jumpRatio ?? "—"}</td></tr>`)
         .join("") || `<tr><td colspan="4">No edge data</td></tr>`;
 
       const lines = (linesData[sym] || []).slice().sort((a, b) => b.intensity - a.intensity);
       linesBody.innerHTML = lines
-        .map((l) => `<tr><td>${XU.formatSiegbahn(l.siegbahn)}</td><td>${l.iupac}</td><td>${fmtEnergy(l.energy, ptUnit)}</td><td>${XU.formatSig(l.intensity, 3)}</td></tr>`)
+        .map((l) => `<tr><td>${XU.lineHTML(l.siegbahn)}</td><td>${XU.iupacHTML(l.iupac)}</td><td>${fmtEnergy(l.energy, ptUnit)}</td><td>${XU.formatSig(l.intensity, 3)}</td></tr>`)
         .join("") || `<tr><td colspan="4">No line data</td></tr>`;
     }
 
@@ -282,13 +283,15 @@
       cells.forEach((c) => {
         const edges = edgesData[c.sym];
         if (!edges) return;
-        const match = edges.some((e) => (level === "any" || e.level === level) && e.energy <= thresholdEV);
+        const above = thresholdMode.value === "above";
+        const match = edges.some((e) => (level === "any" || e.level === level) && (above ? e.energy >= thresholdEV : e.energy <= thresholdEV));
         if (match) c.div.classList.add("highlight");
       });
     }
 
     thresholdInput.addEventListener("input", applyHighlight);
     thresholdLevel.addEventListener("change", applyHighlight);
+    thresholdMode.addEventListener("change", applyHighlight);
 
     unitToggle.querySelectorAll("button").forEach((btn) => {
       btn.addEventListener("click", () => {

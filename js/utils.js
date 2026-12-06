@@ -75,6 +75,68 @@
     return (sym || "").replace(/[a-z]/g, (c) => GREEK_MAP[c] || c);
   }
 
+  // ---------------- typeset labels: indices as subscripts ----------------
+  // Siegbahn line  "Ka1" -> K with subscript "α1";   edge "L3" -> L with subscript "3";   IUPAC "K-L3" -> K–L3.
+
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  function splitLine(sym) {            // "Ka1" -> ["K", "α1"];  "Ll" -> ["L", "l"]
+    const m = /^([A-Z])(.*)$/.exec(sym || "");
+    return m ? [m[1], formatSiegbahn(m[2])] : [sym || "", ""];
+  }
+  function splitEdge(level) {          // "L3" -> ["L", "3"]
+    const m = /^([A-Z])(.*)$/.exec(level || "");
+    return m ? [m[1], m[2]] : [level || "", ""];
+  }
+  const subHTML = (main, idx) => (idx ? `${esc(main)}<sub>${esc(idx)}</sub>` : esc(main));
+  const lineHTML = (sym) => subHTML(...splitLine(sym));
+  const edgeHTML = (lvl) => subHTML(...splitEdge(lvl));
+  const iupacHTML = (iupac) => String(iupac || "").split("-").map(edgeHTML).join("\u2013");
+  // SVG: the subscript tspan must be the last piece of its <text> element.
+  const SUB_ATTR = 'dy="0.32em" font-size="72%"';
+  const subSVG = (main, idx) => (idx ? `${esc(main)}<tspan ${SUB_ATTR}>${esc(idx)}</tspan>` : esc(main));
+  const lineSVG = (sym) => subSVG(...splitLine(sym));
+  const edgeSVG = (lvl) => subSVG(...splitEdge(lvl));
+
+  // ---------------- Hermann-Mauguin space-group symbols ----------------
+  // Letters italic, a bar over rotoinversion digits ("-3" -> 3 with an overbar), screw axes with subscripts (21, 41, 63 ...).
+  function spaceGroupTokens(sg) {
+    let str = String(sg || "").trim();
+    const spaced = /\s/.test(str);
+    // drop trailing remarks like " (origin 2)" or "(...)"
+    str = str.replace(/\(.*$/, "").trim();
+    const out = [];
+    for (let i = 0; i < str.length; i++) {
+      const c = str[i];
+      if (c === " " ) { continue; }
+      if (c === "-" && /[0-9]/.test(str[i + 1] || "")) { out.push({ t: "bar", v: str[i + 1] }); i++; continue; }
+      if (/[0-9]/.test(c)) {
+        const nx = str[i + 1];
+        if (spaced && "2346".includes(c) && nx && /[1-5]/.test(nx) && +nx < +c) { out.push({ t: "screw", v: c, sub: nx }); i++; }
+        else out.push({ t: "num", v: c });
+        continue;
+      }
+      out.push({ t: /[A-Za-z]/.test(c) ? "letter" : "sym", v: c });
+    }
+    return out;
+  }
+  function spaceGroupHTML(sg) {
+    return spaceGroupTokens(sg).map((k) => {
+      if (k.t === "letter") return `<i>${esc(k.v)}</i>`;
+      if (k.t === "bar") return `<span class="ov">${esc(k.v)}</span>`;
+      if (k.t === "screw") return `${esc(k.v)}<sub>${esc(k.sub)}</sub>`;
+      return esc(k.v);
+    }).join("");
+  }
+  function spaceGroupPlain(sg) {      // for <option> text: combining overline and subscript digits
+    const subs = "\u2080\u2081\u2082\u2083\u2084\u2085";
+    return spaceGroupTokens(sg).map((k) => {
+      if (k.t === "bar") return k.v + "\u0305";
+      if (k.t === "screw") return k.v + subs[+k.sub];
+      return k.v;
+    }).join("");
+  }
+
   // ---------------- periodic-table element categories ----------------
 
   const CATEGORY_META = {
@@ -282,6 +344,7 @@
     toKeV, fromKeV, toAngstrom, fromAngstrom,
     bindEnergyWavelength,
     formatSiegbahn,
+    lineHTML, edgeHTML, iupacHTML, lineSVG, edgeSVG, spaceGroupHTML, spaceGroupPlain, escapeHTML: esc,
     CATEGORY_META,
     elementCategory,
     formatSig,

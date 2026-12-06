@@ -175,6 +175,8 @@ def test_web_roundtrip_and_errors():
     cat = json.loads(web.catalog())
     assert {s["id"] for s in cat["structures"]} >= {"NaCl", "CsPbBr3"}
     assert any(s["id"] == "sync-1.0" for s in cat["sources"])
+    id15 = [s for s in cat["sources"] if "ID15A" in s["label"]][0]
+    assert id15["wavelengths"] == [0.186723] and abs(id15["energy_keV"] - 66.40) < 0.01
 
 
 def test_required_files_exist():

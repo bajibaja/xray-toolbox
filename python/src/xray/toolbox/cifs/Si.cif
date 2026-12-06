@@ -1,5 +1,5 @@
 data_Si
-# Diamond-type Si, a = 5.43102 A (NIST SRM 640 value, literature).
+# Diamond-type Si (Fd-3m), a = 5.43102 A (NIST SRM 640 value, literature). All 8 atoms of the cell are listed explicitly, so only the identity operator is given.
 _chemical_name_mineral 'Silicon'
 _chemical_formula_sum 'Si'
 _cell_length_a 5.43102
@@ -8,8 +8,8 @@ _cell_length_c 5.43102
 _cell_angle_alpha 90
 _cell_angle_beta 90
 _cell_angle_gamma 90
-_space_group_name_H-M_alt 'P 1 (Fd-3m diamond cell, 8 atoms listed)'
-_space_group_IT_number 1
+_space_group_name_H-M_alt 'F d -3 m'
+_space_group_IT_number 227
 loop_
  _space_group_symop_operation_xyz
  'x, y, z'

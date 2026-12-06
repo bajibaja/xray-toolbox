@@ -25,6 +25,12 @@
     });
 
     const initial = location.hash.slice(1);
+    document.addEventListener("tabshown", (ev) => {
+      if (ev.detail.id !== "crystal-viewer") return;
+      const f = document.getElementById("crystal-viewer-frame");
+      if (f && !f.src) f.src = f.dataset.src;
+    });
+
     XU.renderMath(document.body);
     if (initial) showTab(initial, false);
   });

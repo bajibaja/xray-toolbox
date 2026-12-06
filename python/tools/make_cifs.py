@@ -62,5 +62,5 @@ si = []
 for i, t in enumerate(F):
     for j, s in enumerate(((0, 0, 0), (.25, .25, .25))):
         si.append(f"Si{i * 2 + j + 1} Si " + " ".join(f"{t[k] + s[k]:g}" for k in range(3)) + " 1 0")
-write("Si", "Silicon", "Si", 5.43102, "P 1 (Fd-3m diamond cell, 8 atoms listed)", 1, P, si,
-      "Diamond-type Si, a = 5.43102 A (NIST SRM 640 value, literature).", explicit=["'x, y, z'"])
+write("Si", "Silicon", "Si", 5.43102, "F d -3 m", 227, P, si,
+      "Diamond-type Si (Fd-3m), a = 5.43102 A (NIST SRM 640 value, literature). All 8 atoms of the cell are listed explicitly, so only the identity operator is given.", explicit=["'x, y, z'"])

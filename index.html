@@ -46,13 +46,17 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 20h20"/><path d="M4 20c1-1 2-1 3-8 1 7 2 7 3 8"/><path d="M11 20c1-1 2-1 3-13 1 12 2 12 3 13"/><path d="M17 20c.8-.6 1.6-.6 2.4-5 .8 4.4 1.6 4.4 2.4 5" opacity="0"/></svg>
         XRD simulator
       </button>
+      <button data-tab="crystal-viewer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+        Crystal viewer
+      </button>
       <button data-tab="pdf-calculator">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 18c2 0 2-9 4-9s2 7 4 7 2-11 4-11 2 9 4 9 2-5 4-5"/></svg>
         PDF r-space
       </button>
       <button data-tab="penetration">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12h6"/><path d="M8 5v14"/><path d="M13 5v14"/><path d="M8 5h5M8 19h5"/><path d="M13 12h5" stroke-dasharray="2 2"/><path d="M18 9l3 3-3 3"/></svg>
-        Penetration depth
+        Penetration depth <span class="pill warn" style="margin-left:2px">not reviewed</span>
       </button>
       <button data-tab="sld">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8c1.5-3 3-3 4.5 0s3 3 4.5 0 3-3 4.5 0 3 3 4.5 0"/><path d="M2 16c1.5-3 3-3 4.5 0s3 3 4.5 0 3-3 4.5 0 3 3 4.5 0" opacity="0.5"/></svg>
@@ -70,7 +74,7 @@
       <div>
         <div class="hero-eyebrow">X-RAY TOOLBOX</div>
         <h1>Practical calculators for X-ray scattering &amp; spectroscopy</h1>
-        <p class="lede">Seven small tools that come up constantly at the beamline and at the desk, across PXRD, SAXS, WAXS,
+        <p class="lede">Eight small tools that come up constantly at the beamline and at the desk, across PXRD, SAXS, WAXS,
           total scattering, and X-ray absorption spectroscopy (XAS / EXAFS / XANES) and fluorescence (XRF): converting
           energy and wavelength, looking up absorption edges and emission lines, moving between 2θ, q and d-spacing
           (with crystallite size), simulating powder diffraction patterns from a crystal structure, planning real-space resolution for total scattering measurements, estimating
@@ -99,6 +103,11 @@
         <h3>Powder XRD Simulator</h3>
         <p>Simulate a pseudo-Voigt powder pattern from a CIF, in q and 2θ, with an hkl-aware cursor and a reflection table.</p>
       </button>
+      <button class="tool-card" data-goto="crystal-viewer">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></div>
+        <h3>Crystal Viewer</h3>
+        <p>An embedded 3D crystal-structure viewer (external page) to inspect a structure before simulating it.</p>
+      </button>
       <button class="tool-card" data-goto="pdf-calculator">
         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 18c2 0 2-9 4-9s2 7 4 7 2-11 4-11 2 9 4 9 2-5 4-5"/></svg></div>
         <h3>PDF Reciprocal ↔ Real Space</h3>
@@ -106,7 +115,7 @@
       </button>
       <button class="tool-card" data-goto="penetration">
         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4v16"/><path d="M9 4v16"/><path d="M4 4h5M4 20h5"/><path d="M13 12h7" stroke-dasharray="2 2"/><path d="M17 9l3 3-3 3"/></svg></div>
-        <h3>Penetration Depth</h3>
+        <h3>Penetration Depth <span class="pill warn">not reviewed yet</span></h3>
         <p>Given a composition, density and energy: attenuation length, transmission, or required thickness.</p>
       </button>
       <button class="tool-card" data-goto="sld">
@@ -166,7 +175,7 @@
       <div class="card">
         <h2>Common laboratory sources</h2>
         <table id="conv-source-table">
-          <thead><tr><th>Source</th><th>Kα1</th><th>Kα2</th><th>Kβ1</th></tr></thead>
+          <thead><tr><th>Source</th><th>K<sub>α1</sub></th><th>K<sub>α2</sub></th><th>K<sub>β1</sub></th></tr></thead>
           <tbody></tbody>
         </table>
         <div class="note">Energies shown as keV (Å).</div>
@@ -179,7 +188,7 @@
       <div class="katex-block">\[ E = \frac{hc}{\lambda} \quad\Longleftrightarrow\quad \lambda = \frac{hc}{E} \]</div>
       <p>With <code>hc = 12.398419843320026 keV·Å</code> (CODATA), a convenient practical form is:</p>
       <div class="katex-block">\[ E\,[\text{keV}] = \frac{12.3984}{\lambda\,[\text{Å}]} \]</div>
-      <p>Common laboratory X-ray tube anodes and their Kα1 lines are shown for reference; synchrotron sources typically span
+      <p>Common laboratory X-ray tube anodes and their K<sub>α1</sub> lines are shown for reference; synchrotron sources typically span
         a continuous range from a few keV (bending magnets) up to 100+ keV (high-energy undulators), tunable by monochromator.</p>
       <div class="divider"></div>
       <h2>Source &amp; further reading</h2>
@@ -199,19 +208,22 @@
     </div>
 
     <div class="card">
-      <div class="field-row" style="max-width:560px;flex-wrap:wrap">
+      <div class="field-row" style="max-width:760px;flex-wrap:wrap">
         <div class="field">
-          <label for="pt-threshold">Highlight elements with an edge below (keV)</label>
-          <input type="text" id="pt-threshold" placeholder="e.g. 12.4" inputmode="decimal">
+          <label for="pt-threshold">Highlight elements with an edge …</label>
+          <div class="field-row">
+            <select id="pt-threshold-mode" style="max-width:150px"><option value="above" selected>above</option><option value="below">below</option></select>
+            <input type="text" id="pt-threshold" placeholder="energy in keV, e.g. 12.4" inputmode="decimal">
+          </div>
         </div>
         <div class="field unit-select" style="max-width:120px">
           <label>Edge</label>
           <select id="pt-threshold-level">
             <option value="any">any</option>
             <option value="K">K</option>
-            <option value="L1">L1</option>
-            <option value="L2">L2</option>
-            <option value="L3">L3</option>
+            <option value="L1">L₁</option>
+            <option value="L2">L₂</option>
+            <option value="L3">L₃</option>
           </select>
         </div>
         <div class="field unit-select" style="max-width:140px">
@@ -225,7 +237,7 @@
       <div class="legend" id="pt-legend-data">
         <span><span class="swatch" style="background:var(--bg-raised);border:1px solid var(--border-soft)"></span>has data</span>
         <span><span class="swatch" style="background:var(--bg-raised);opacity:.3;border:1px solid var(--border-soft)"></span>no edge/line data</span>
-        <span><span class="swatch" style="background:var(--amber)"></span>edge below threshold</span>
+        <span><span class="swatch" style="background:var(--amber)"></span>edge matches the highlight</span>
       </div>
       <div class="legend" id="pt-legend-category"></div>
       <div class="ptable-wrap"><div class="ptable" id="ptable-grid"></div></div>
@@ -259,9 +271,9 @@
     <div class="card">
       <h2>How it works</h2>
       <p>An absorption edge is the photon energy at which a new photoabsorption channel opens — ejecting a core electron
-        from a given shell (K, L1, L2, L3, M1…). Just above the edge, absorption jumps sharply (by the <em>jump ratio</em>);
+        from a given shell (K, L<sub>1</sub>, L<sub>2</sub>, L<sub>3</sub>, M<sub>1</sub>…). Just above the edge, absorption jumps sharply (by the <em>jump ratio</em>);
         the <em>fluorescence yield</em> is the probability that the resulting core hole decays radiatively rather than by
-        Auger emission. Emission lines are named by shell notation (K-L3 → Kα1) or by the older Siegbahn notation (Kα1, Kβ1, Lα1, …)
+        Auger emission. Emission lines are named by shell notation (K–L<sub>3</sub> → K<sub>α1</sub>) or by the older Siegbahn notation (K<sub>α1</sub>, K<sub>β1</sub>, L<sub>α1</sub>, …)
         used in the tables below.</p>
       <div class="divider"></div>
       <h2>Source &amp; further reading</h2>
@@ -402,7 +414,7 @@
           <div class="field"><label for="xrd-wavelength">Wavelength</label><input type="text" id="xrd-wavelength" inputmode="decimal"></div>
           <div class="field unit-select"><label>&nbsp;</label><select id="xrd-wavelength-unit"><option value="A" selected>Å</option><option value="nm">nm</option></select></div>
         </div>
-        <div class="field" id="xrd-ka2-row" style="margin-top:10px"><label><input type="checkbox" id="xrd-ka2" checked> include K<span style="font-size:.8em">α2</span> (doublet)</label></div>
+        <div class="field" id="xrd-ka2-row" style="margin-top:10px"><label><input type="checkbox" id="xrd-ka2" checked> include K<sub>α2</sub> (doublet)</label></div>
 
         <h3>Line width</h3>
         <div class="field"><label for="xrd-size">Crystallite size (nm)</label><input type="text" id="xrd-size" inputmode="decimal" value="40"></div>
@@ -431,17 +443,23 @@
           <h2 id="xrd-title">Pattern</h2>
           <div class="xrd-plot" id="xrd-plot"></div>
           <div class="xrd-readout" id="xrd-readout">Move the cursor over the pattern; it snaps to the nearest peak and shows its (hkl).</div>
-          <div class="btn-group" style="margin:10px 0 0"><button class="btn" id="xrd-dl-xy">Download pattern (.xy)</button><button class="btn" id="xrd-dl-csv">Download reflections (.csv)</button></div>
+          <div class="btn-group" style="margin:10px 0 0;flex-wrap:wrap">
+            <button class="btn" id="xrd-zoom-in" title="Zoom in (or use the mouse wheel)">Zoom +</button>
+            <button class="btn" id="xrd-zoom-out" title="Zoom out">Zoom −</button>
+            <button class="btn" id="xrd-zoom-reset" title="Reset the view (or double-click the plot)">Reset view</button>
+            <button class="btn" id="xrd-dl-xy">Download pattern (.xy)</button><button class="btn" id="xrd-dl-csv">Download reflections (.csv)</button>
+          </div>
+          <p class="status" style="margin:8px 0 0">Zoom: mouse wheel (about the cursor), drag a box, or shift-drag to pan; double-click resets.</p>
         </div>
         <div class="card" style="margin-top:20px">
           <h2>Reflections</h2>
           <div class="table-scroll">
             <table id="xrd-table">
-              <thead><tr><th>h k l</th><th class="num">m</th><th class="num">d (Å)</th><th class="num">2θ (°)</th><th class="num">q (Å⁻¹)</th><th class="num">I<sub>rel</sub></th><th class="num">|F|</th></tr></thead>
+              <thead></thead>
               <tbody></tbody>
             </table>
           </div>
-          <p class="status" style="margin-bottom:0">Click a row to move the cursor to that peak. I<sub>rel</sub> is the integrated intensity (strongest line = 100); m is the multiplicity of the symmetry-equivalent set; |F| is the structure-factor magnitude in electrons.</p>
+          <p class="status" style="margin-bottom:0">Click a column header to sort, drag a header to reorder the columns. Click a row to move the cursor to that peak. I<sub>rel</sub> is the integrated intensity (strongest line = 100); m is the multiplicity of the symmetry-equivalent set; |F| is the structure-factor magnitude in electrons.</p>
         </div>
       </div>
     </div>
@@ -468,6 +486,20 @@
         <li>Characteristic wavelengths: J. A. Bearden, <em>Rev. Mod. Phys.</em> 39, 78 (1967); <em>International Tables for Crystallography</em> Vol. C.</li>
         <li>CIF format: <a href="https://www.iucr.org/resources/cif" target="_blank" rel="noopener">IUCr CIF</a>; structures: <a href="https://next-gen.materialsproject.org/" target="_blank" rel="noopener">Materials Project</a>, <a href="https://www.crystallography.net/cod/" target="_blank" rel="noopener">Crystallography Open Database</a>.</li>
       </ul>
+    </div>
+  </section>
+
+  <!-- ============================= CRYSTAL VIEWER (external page) ============================= -->
+  <section id="tab-crystal-viewer" class="tab-panel">
+    <div class="panel-header">
+      <h1>Crystal Viewer</h1>
+      <p class="lede">An interactive crystal-structure viewer, embedded from an external page. Use it to look at the structure behind a CIF before simulating its powder pattern.</p>
+    </div>
+    <div class="card" style="padding:12px">
+      <iframe id="crystal-viewer-frame" data-src="https://dubajicmilos.github.io/assets/crystal-viewer/index.html" title="Crystal viewer" loading="lazy"
+        style="width:100%;height:78vh;min-height:520px;border:0.75px solid var(--border-soft);background:#fff"
+        allow="fullscreen" referrerpolicy="no-referrer"></iframe>
+      <p class="status" style="margin:8px 2px 0">External content from <a href="https://dubajicmilos.github.io/assets/crystal-viewer/index.html" target="_blank" rel="noopener">dubajicmilos.github.io</a> (not part of this toolbox). If the frame stays blank, <a href="https://dubajicmilos.github.io/assets/crystal-viewer/index.html" target="_blank" rel="noopener">open it in its own tab</a>.</p>
     </div>
   </section>
 
@@ -541,6 +573,7 @@
 
   <!-- ============================= 5. PENETRATION DEPTH ============================= -->
   <section id="tab-penetration" class="tab-panel">
+    <div class="not-reviewed" role="note"><strong>Not reviewed yet.</strong> This tool has not been checked against independent references; treat its numbers as provisional.</div>
     <div class="panel-header">
       <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4v16"/><path d="M9 4v16"/><path d="M4 4h5M4 20h5"/><path d="M13 12h7" stroke-dasharray="2 2"/><path d="M17 9l3 3-3 3"/></svg></div>
       <h1>Penetration Depth &amp; Attenuation</h1>

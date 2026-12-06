@@ -24,9 +24,10 @@ for _k, (_label, _a1, _a2, _r) in _LAB.items():
         "id": f"{_k}-Ka", "label": f"{_label} (lab, doublet)", "kind": "lab",
         "wavelengths": [_a1, _a2], "weights": [1.0, _r],
     }
-for _wl, _label in ((1.0, "Synchrotron 1.0 Å (ID02)"),
-                    (0.7, "Synchrotron 0.7 Å"),
-                    (0.5, "Synchrotron 0.5 Å")):
+for _wl, _label in ((1.0, "Synchrotron 1.0 \u00c5 (ID02)"),
+                    (0.186723, "Synchrotron 0.186723 \u00c5 (ID15A)"),
+                    (0.7, "Synchrotron 0.7 \u00c5"),
+                    (0.5, "Synchrotron 0.5 \u00c5")):
     SOURCES[f"sync-{_wl}"] = {
         "id": f"sync-{_wl}", "label": _label, "kind": "synchrotron",
         "wavelengths": [_wl], "weights": [1.0],
