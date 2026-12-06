@@ -98,6 +98,39 @@
   const lineSVG = (sym) => subSVG(...splitLine(sym));
   const edgeSVG = (lvl) => subSVG(...splitEdge(lvl));
 
+
+  // ---------------- tables: centre numeric columns, align values on the decimal point ----------------
+  // Mark numbers in cells with numSpan(text); then call alignTable(table) once the rows are in the DOM.
+  const numSpan = (t) => `<span class="nv">${esc(t)}</span>`;
+  function alignTable(table) {
+    if (!table) return;
+    const groups = {};
+    const items = [];
+    table.querySelectorAll("tbody td").forEach((td) => {
+      let k = 0;
+      td.querySelectorAll(".nv").forEach((sp) => {
+        const m = /^([-+\u2212]?)(\d+)(?:\.(\d+))?$/.exec(sp.textContent.trim());
+        if (!m) return;
+        const key = td.cellIndex + ":" + k++;
+        const g = groups[key] || (groups[key] = { mi: 0, mf: 0 });
+        g.mi = Math.max(g.mi, (m[1] + m[2]).length);
+        g.mf = Math.max(g.mf, (m[3] || "").length);
+        items.push({ sp, td, key, m });
+      });
+    });
+    const cols = new Set();
+    items.forEach(({ sp, td, key, m }) => {
+      const g = groups[key];
+      cols.add(td.cellIndex);
+      td.classList.add("ctr");
+      const frac = g.mf
+        ? (m[3] !== undefined ? `<span class="dp">.</span><span class="df">${m[3]}</span>` : '<span class="dp" style="visibility:hidden">.</span><span class="df"></span>')
+        : "";
+      sp.outerHTML = `<span class="dec" style="--i:${g.mi}ch;--f:${g.mf}ch"><span class="di">${m[1]}${m[2]}</span>${frac}</span>`;
+    });
+    table.querySelectorAll("thead th").forEach((th, i) => { if (cols.has(i)) th.classList.add("ctr"); });
+  }
+
   // ---------------- Hermann-Mauguin space-group symbols ----------------
   // Letters italic, a bar over rotoinversion digits ("-3" -> 3 with an overbar), screw axes with subscripts (21, 41, 63 ...).
   function spaceGroupTokens(sg) {
@@ -344,7 +377,7 @@
     toKeV, fromKeV, toAngstrom, fromAngstrom,
     bindEnergyWavelength,
     formatSiegbahn,
-    lineHTML, edgeHTML, iupacHTML, lineSVG, edgeSVG, spaceGroupHTML, spaceGroupPlain, escapeHTML: esc,
+    lineHTML, edgeHTML, iupacHTML, lineSVG, edgeSVG, spaceGroupHTML, spaceGroupPlain, escapeHTML: esc, numSpan, alignTable,
     CATEGORY_META,
     elementCategory,
     formatSig,

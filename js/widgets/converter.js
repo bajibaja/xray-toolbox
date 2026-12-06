@@ -24,7 +24,7 @@
       if (!eV) return "—";
       const keV = eV / 1000;
       const A = XU.energyKeVToWavelengthA(keV);
-      return `${XU.formatSig(keV, 5)} keV<br><span style="color:var(--text-faint);font-size:14px">${XU.formatSig(A, 4)} Å</span>`;
+      return `${XU.numSpan(XU.formatSig(keV, 5))} keV<br><span style="color:var(--text-faint);font-size:14px">${XU.numSpan(XU.formatSig(A, 4))} Å</span>`;
     }
 
     function renderTable(stateKeV) {
@@ -40,6 +40,7 @@
           </tr>`;
         })
         .join("");
+      XU.alignTable(tableBody.closest("table"));
     }
 
     function renderAxis(stateKeV) {

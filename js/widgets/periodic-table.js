@@ -25,8 +25,9 @@
 
   function fmtEnergy(eV, unit) {
     if (eV == null) return "—";
-    if (unit === "A") return XU.formatSig(XU.energyKeVToWavelengthA(eV / 1000), 5) + " Å";
-    return XU.formatSig(eV, 6) + " eV";
+    // the column header carries the unit; the number itself is aligned on its decimal point by XU.alignTable
+    if (unit === "A") return XU.numSpan(XU.formatSig(XU.energyKeVToWavelengthA(eV / 1000), 5));
+    return XU.numSpan(XU.formatSig(eV, 6));
   }
 
   // ---------------- interactive mu(E) plot with edge markers ----------------
@@ -251,13 +252,15 @@
 
       const edges = (edgesData[sym] || []).slice().sort((a, b) => b.energy - a.energy);
       edgesBody.innerHTML = edges
-        .map((e) => `<tr><td>${XU.edgeHTML(e.level)}</td><td>${fmtEnergy(e.energy, ptUnit)}</td><td>${e.fluorescenceYield ?? "—"}</td><td>${e.jumpRatio ?? "—"}</td></tr>`)
+        .map((e) => `<tr><td>${XU.edgeHTML(e.level)}</td><td>${fmtEnergy(e.energy, ptUnit)}</td><td>${e.fluorescenceYield != null ? XU.numSpan(e.fluorescenceYield) : "—"}</td><td>${e.jumpRatio != null ? XU.numSpan(e.jumpRatio) : "—"}</td></tr>`)
         .join("") || `<tr><td colspan="4">No edge data</td></tr>`;
 
       const lines = (linesData[sym] || []).slice().sort((a, b) => b.intensity - a.intensity);
       linesBody.innerHTML = lines
-        .map((l) => `<tr><td>${XU.lineHTML(l.siegbahn)}</td><td>${XU.iupacHTML(l.iupac)}</td><td>${fmtEnergy(l.energy, ptUnit)}</td><td>${XU.formatSig(l.intensity, 3)}</td></tr>`)
+        .map((l) => `<tr><td>${XU.lineHTML(l.siegbahn)}</td><td>${XU.iupacHTML(l.iupac)}</td><td>${fmtEnergy(l.energy, ptUnit)}</td><td>${XU.numSpan(XU.formatSig(l.intensity, 3))}</td></tr>`)
         .join("") || `<tr><td colspan="4">No line data</td></tr>`;
+      XU.alignTable(edgesBody.closest("table"));
+      XU.alignTable(linesBody.closest("table"));
     }
 
     function showDetail(sym) {
