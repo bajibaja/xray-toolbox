@@ -252,12 +252,12 @@
 
       const edges = (edgesData[sym] || []).slice().sort((a, b) => b.energy - a.energy);
       edgesBody.innerHTML = edges
-        .map((e) => `<tr><td>${XU.edgeHTML(e.level)}</td><td>${fmtEnergy(e.energy, ptUnit)}</td><td>${e.fluorescenceYield != null ? XU.numSpan(e.fluorescenceYield) : "—"}</td><td>${e.jumpRatio != null ? XU.numSpan(e.jumpRatio) : "—"}</td></tr>`)
+        .map((e) => `<tr><td>${XU.edgeHTML(e.level)}</td><td>${fmtEnergy(e.energy, ptUnit)}</td><td>${e.fluorescenceYield != null ? XU.numSpan(Number(e.fluorescenceYield).toFixed(6)) : "—"}</td><td>${e.jumpRatio != null ? XU.numSpan(Number(e.jumpRatio).toFixed(3)) : "—"}</td></tr>`)
         .join("") || `<tr><td colspan="4">No edge data</td></tr>`;
 
       const lines = (linesData[sym] || []).slice().sort((a, b) => b.intensity - a.intensity);
       linesBody.innerHTML = lines
-        .map((l) => `<tr><td>${XU.lineHTML(l.siegbahn)}</td><td>${XU.iupacHTML(l.iupac)}</td><td>${fmtEnergy(l.energy, ptUnit)}</td><td>${XU.numSpan(XU.formatSig(l.intensity, 3))}</td></tr>`)
+        .map((l) => `<tr><td>${XU.lineHTML(l.siegbahn)}</td><td>${XU.iupacHTML(l.iupac)}</td><td>${fmtEnergy(l.energy, ptUnit)}</td><td>${XU.numSpan(Number(l.intensity).toFixed(6))}</td></tr>`)
         .join("") || `<tr><td colspan="4">No line data</td></tr>`;
       XU.alignTable(edgesBody.closest("table"));
       XU.alignTable(linesBody.closest("table"));
