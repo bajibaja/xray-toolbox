@@ -78,17 +78,17 @@
   // ---------------- periodic-table element categories ----------------
 
   const CATEGORY_META = {
-    alkali: { label: "Alkali metal", color: "#ef5b6b" },
-    "alkaline-earth": { label: "Alkaline earth metal", color: "#f5a623" },
-    transition: { label: "Transition metal", color: "#4fd8e8" },
-    "post-transition": { label: "Post-transition metal", color: "#52be80" },
-    metalloid: { label: "Metalloid", color: "#d4b106" },
-    nonmetal: { label: "Reactive nonmetal", color: "#6fc3e0" },
-    halogen: { label: "Halogen", color: "#2dd4bf" },
-    "noble-gas": { label: "Noble gas", color: "#8887f5" },
-    lanthanide: { label: "Lanthanide", color: "#b98af0" },
-    actinide: { label: "Actinide", color: "#f06bb0" },
-    unknown: { label: "Other", color: "#5a6684" },
+    alkali: { label: "Alkali metal", color: "#e0605a" },
+    "alkaline-earth": { label: "Alkaline earth metal", color: "#e8a23a" },
+    transition: { label: "Transition metal", color: "#4a8fd0" },
+    "post-transition": { label: "Post-transition metal", color: "#4aa57a" },
+    metalloid: { label: "Metalloid", color: "#b8a420" },
+    nonmetal: { label: "Reactive nonmetal", color: "#5cb3cc" },
+    halogen: { label: "Halogen", color: "#28a89a" },
+    "noble-gas": { label: "Noble gas", color: "#8a82d8" },
+    lanthanide: { label: "Lanthanide", color: "#b878d8" },
+    actinide: { label: "Actinide", color: "#d870a8" },
+    unknown: { label: "Other", color: "#8a8a8a" },
   };
 
   const ALKALI = [3, 11, 19, 37, 55, 87];

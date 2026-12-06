@@ -12,6 +12,7 @@
       panels.forEach((p) => p.classList.toggle("active", p.id === "tab-" + name));
       if (updateHash !== false) history.replaceState(null, "", "#" + name);
       window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+      document.dispatchEvent(new CustomEvent("tabshown", { detail: { id: name } }));
     }
 
     tabButtons.forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
@@ -24,8 +25,7 @@
     });
 
     const initial = location.hash.slice(1);
-    if (initial) showTab(initial, false);
-
     XU.renderMath(document.body);
+    if (initial) showTab(initial, false);
   });
 })();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>X-ray Toolbox — energy, edges, q, PDF, attenuation & SLD calculators</title>
-<meta name="description" content="A toolbox of X-ray calculators: energy/wavelength conversion, absorption edges & emission lines, 2θ/q/d-spacing, PDF reciprocal-real space, penetration depth, and scattering length density.">
+<meta name="description" content="A toolbox of X-ray calculators: energy/wavelength conversion, absorption edges & emission lines, 2θ/q/d-spacing, powder XRD simulation, PDF reciprocal-real space, penetration depth, and scattering length density.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="vendor/katex/katex.min.css">
 <link rel="stylesheet" href="css/style.css">
@@ -42,6 +42,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="9"/></svg>
         2θ / q / d
       </button>
+      <button data-tab="xrd">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 20h20"/><path d="M4 20c1-1 2-1 3-8 1 7 2 7 3 8"/><path d="M11 20c1-1 2-1 3-13 1 12 2 12 3 13"/><path d="M17 20c.8-.6 1.6-.6 2.4-5 .8 4.4 1.6 4.4 2.4 5" opacity="0"/></svg>
+        XRD simulator
+      </button>
       <button data-tab="pdf-calculator">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 18c2 0 2-9 4-9s2 7 4 7 2-11 4-11 2 9 4 9 2-5 4-5"/></svg>
         PDF r-space
@@ -66,10 +70,10 @@
       <div>
         <div class="hero-eyebrow">X-RAY TOOLBOX</div>
         <h1>Practical calculators for X-ray scattering &amp; spectroscopy</h1>
-        <p class="lede">Six small tools that come up constantly at the beamline and at the desk, across PXRD, SAXS, WAXS,
+        <p class="lede">Seven small tools that come up constantly at the beamline and at the desk, across PXRD, SAXS, WAXS,
           total scattering, and X-ray absorption spectroscopy (XAS / EXAFS / XANES) and fluorescence (XRF): converting
           energy and wavelength, looking up absorption edges and emission lines, moving between 2θ, q and d-spacing
-          (with crystallite size), planning real-space resolution for total scattering measurements, estimating
+          (with crystallite size), simulating powder diffraction patterns from a crystal structure, planning real-space resolution for total scattering measurements, estimating
           penetration depth, and computing X-ray scattering length density.</p>
       </div>
     </div>
@@ -89,6 +93,11 @@
         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="9.5"/></svg></div>
         <h3>2θ ↔ q ↔ d-spacing</h3>
         <p>Convert between scattering angle, momentum transfer and d-spacing, plus a Scherrer crystallite-size calculator.</p>
+      </button>
+      <button class="tool-card" data-goto="xrd">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 20h20"/><path d="M4 20c1-1 2-1 3-8 1 7 2 7 3 8"/><path d="M11 20c1-1 2-1 3-13 1 12 2 12 3 13"/></svg></div>
+        <h3>Powder XRD Simulator</h3>
+        <p>Simulate a pseudo-Voigt powder pattern from a CIF, in q and 2θ, with an hkl-aware cursor and a reflection table.</p>
       </button>
       <button class="tool-card" data-goto="pdf-calculator">
         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 18c2 0 2-9 4-9s2 7 4 7 2-11 4-11 2 9 4 9 2-5 4-5"/></svg></div>
@@ -114,6 +123,11 @@
       <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0"/></svg></div>
       <h1>Energy ↔ Wavelength Converter</h1>
       <p class="lede">Convert between photon energy and wavelength anywhere in the X-ray range (roughly 0.1–100 Å / 100 eV–100 keV), and see where common lab and synchrotron sources sit.</p>
+    </div>
+
+    <div class="card">
+      <h2>Position on the X-ray spectrum</h2>
+      <div id="conv-source-axis"></div>
     </div>
 
     <div class="grid-2">
@@ -150,8 +164,7 @@
       </div>
 
       <div class="card">
-        <h2>Nearby sources</h2>
-        <div id="conv-source-axis"></div>
+        <h2>Common laboratory sources</h2>
         <table id="conv-source-table">
           <thead><tr><th>Source</th><th>Kα1</th><th>Kα2</th><th>Kβ1</th></tr></thead>
           <tbody></tbody>
@@ -348,6 +361,112 @@
         <li>B.E. Warren, <em>X-ray Diffraction</em>, Dover (1990) — standard derivation of q, Bragg's law and the Scherrer equation.</li>
         <li>Als-Nielsen &amp; McMorrow, <em>Elements of Modern X-ray Physics</em>, Wiley — WAXS/SAXS conventions.</li>
         <li>A.L. Patterson, <em>Phys. Rev.</em> 56, 978 (1939) — the Scherrer formula and the meaning of K.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================= XRD SIMULATOR ============================= -->
+  <section id="tab-xrd" class="tab-panel">
+    <div class="panel-header">
+      <h1>Powder XRD Simulator</h1>
+      <p class="lede">Simulate a powder diffraction pattern from a crystal structure (CIF): pick a built-in structure or load your own, choose the radiation, and set the line width through the crystallite size. Peaks are pseudo-Voigt profiles; the pattern is plotted against q (bottom) and 2θ (top). All numerics run in the Python library <code>xray.toolbox</code>, executed in your browser.</p>
+    </div>
+
+    <div class="xrd-layout">
+      <div class="card xrd-controls">
+        <h3>Structure</h3>
+        <div class="field">
+          <label for="xrd-structure">Built-in structures</label>
+          <select id="xrd-structure"></select>
+        </div>
+        <div class="field">
+          <label for="xrd-file">…or load a CIF file</label>
+          <input type="file" id="xrd-file" accept=".cif,.txt,text/plain">
+        </div>
+        <details class="cif-box"><summary>Show / edit CIF text</summary>
+          <textarea id="xrd-cif-text" rows="10" spellcheck="false"></textarea>
+          <div class="btn-group" style="margin-top:8px"><button class="btn" id="xrd-cif-apply">Use this text</button></div>
+        </details>
+        <div class="status" id="xrd-structure-info"></div>
+
+        <h3>Radiation</h3>
+        <div class="field">
+          <label for="xrd-source">Source</label>
+          <select id="xrd-source"></select>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="xrd-energy">Energy</label><input type="text" id="xrd-energy" inputmode="decimal"></div>
+          <div class="field unit-select"><label>&nbsp;</label><select id="xrd-energy-unit"><option value="keV" selected>keV</option><option value="eV">eV</option></select></div>
+        </div>
+        <div class="field-row" style="margin-top:10px">
+          <div class="field"><label for="xrd-wavelength">Wavelength</label><input type="text" id="xrd-wavelength" inputmode="decimal"></div>
+          <div class="field unit-select"><label>&nbsp;</label><select id="xrd-wavelength-unit"><option value="A" selected>Å</option><option value="nm">nm</option></select></div>
+        </div>
+        <div class="field" id="xrd-ka2-row" style="margin-top:10px"><label><input type="checkbox" id="xrd-ka2" checked> include K<span style="font-size:.8em">α2</span> (doublet)</label></div>
+
+        <h3>Line width</h3>
+        <div class="field"><label for="xrd-size">Crystallite size (nm)</label><input type="text" id="xrd-size" inputmode="decimal" value="40"></div>
+        <div class="field-row">
+          <div class="field"><label for="xrd-k">Scherrer K</label><input type="text" id="xrd-k" inputmode="decimal" value="0.9"></div>
+          <div class="field"><label for="xrd-inst">Instrument FWHM (° 2θ)</label><input type="text" id="xrd-inst" inputmode="decimal" value="0.05"></div>
+        </div>
+
+        <h3>Pattern</h3>
+        <div class="field-row">
+          <div class="field"><label for="xrd-qmin">q min (Å⁻¹)</label><input type="text" id="xrd-qmin" inputmode="decimal" value="0.5"></div>
+          <div class="field"><label for="xrd-qmax">q max (Å⁻¹)</label><input type="text" id="xrd-qmax" inputmode="decimal" value="6.5"></div>
+        </div>
+        <div class="field-row" style="margin-top:10px">
+          <div class="field"><label for="xrd-b">Extra B (Å²)</label><input type="text" id="xrd-b" inputmode="decimal" value="0"></div>
+          <div class="field"><label for="xrd-pol">Polarisation</label>
+            <select id="xrd-pol"><option value="auto" selected>automatic</option><option value="unpolarized">unpolarised (lab)</option><option value="synchrotron">synchrotron (P = 1)</option><option value="none">none</option></select></div>
+        </div>
+        <div class="field" style="margin-top:10px"><label><input type="checkbox" id="xrd-anom" checked> anomalous dispersion f′, f″</label></div>
+        <div class="btn-group"><button class="btn primary" id="xrd-run">Simulate</button></div>
+        <div class="status" id="xrd-status">Python will load when you open this tab.</div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2 id="xrd-title">Pattern</h2>
+          <div class="xrd-plot" id="xrd-plot"></div>
+          <div class="xrd-readout" id="xrd-readout">Move the cursor over the pattern; it snaps to the nearest peak and shows its (hkl).</div>
+          <div class="btn-group" style="margin:10px 0 0"><button class="btn" id="xrd-dl-xy">Download pattern (.xy)</button><button class="btn" id="xrd-dl-csv">Download reflections (.csv)</button></div>
+        </div>
+        <div class="card" style="margin-top:20px">
+          <h2>Reflections</h2>
+          <div class="table-scroll">
+            <table id="xrd-table">
+              <thead><tr><th>h k l</th><th class="num">m</th><th class="num">d (Å)</th><th class="num">2θ (°)</th><th class="num">q (Å⁻¹)</th><th class="num">I<sub>rel</sub></th><th class="num">|F|</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="status" style="margin-bottom:0">Click a row to move the cursor to that peak. I<sub>rel</sub> is the integrated intensity (strongest line = 100); m is the multiplicity of the symmetry-equivalent set; |F| is the structure-factor magnitude in electrons.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <h2>How it works</h2>
+      <p>Peak positions follow Bragg's law, and the horizontal axes are linked through the momentum transfer:</p>
+      <div class="katex-block">\[ \lambda = 2 d_{hkl}\sin\theta, \qquad q = \frac{4\pi\sin\theta}{\lambda} = \frac{2\pi}{d_{hkl}} \]</div>
+      <p>The intensity of a reflection is the kinematic powder expression, with the structure factor summed over all atoms of the unit cell (symmetry-expanded from the CIF):</p>
+      <div class="katex-block">\[ I_{hkl} \propto m_{hkl}\,|F_{hkl}|^{2}\,\mathrm{LP}(\theta),\qquad
+        F_{hkl} = \sum_j o_j\, f_j(s,E)\, e^{-B_j s^{2}}\, e^{2\pi i (h x_j + k y_j + l z_j)}, \quad s=\frac{\sin\theta}{\lambda}\]</div>
+      <p>where \( f_j = f^0_j(s) + f'_j(E) + i f''_j(E) \): \( f^0 \) from the Waasmaier–Kirfel five-Gaussian fits (ions such as Na⁺, Cl⁻, Pb²⁺ are used when the CIF gives oxidation states), \( f',f'' \) from the Chantler tables, \( o_j \) the site occupancy and \( B_j \) the isotropic displacement parameter from the CIF. The Lorentz–polarisation factor is</p>
+      <div class="katex-block">\[ \mathrm{LP}(\theta)=\frac{1+\cos^{2}2\theta}{\sin^{2}\theta\,\cos\theta}\ \ \text{(unpolarised, laboratory)},\qquad \frac{1}{\sin^{2}\theta\,\cos\theta}\ \ \text{(synchrotron, vertical scattering plane)}. \]</div>
+      <p>Each reflection is broadened with a pseudo-Voigt profile \( \eta L + (1-\eta) G \) of common width. The width comes from the Thompson–Cox–Hastings mixing rule: a Lorentzian part from the crystallite size (Scherrer) and a Gaussian part from the instrument,</p>
+      <div class="katex-block">\[ \Gamma_L = \frac{K\lambda}{D\cos\theta}, \qquad \Gamma_G = \Gamma_{\text{inst}}, \qquad \Gamma^5=\Gamma_G^5+2.69269\,\Gamma_G^4\Gamma_L+\dots+\Gamma_L^5, \qquad \eta = 1.36603\tfrac{\Gamma_L}{\Gamma}-0.47719\big(\tfrac{\Gamma_L}{\Gamma}\big)^2+0.11116\big(\tfrac{\Gamma_L}{\Gamma}\big)^3 \]</div>
+      <p>For laboratory sources the K<sub>α2</sub> line is added at its own angle with half the K<sub>α1</sub> weight.</p>
+      <div class="note"><strong>Limits.</strong> Kinematic, ideal powder: no preferred orientation, absorption, microabsorption, instrumental asymmetry, strain or stacking-fault broadening, and no diffuse scattering. Relative intensities of strong low-angle peaks are reliable; for quantitative work use Rietveld software. The built-in CIFs are textbook / literature structures (CsPbBr₃ from Stoumpos <em>et al.</em> 2013, not a Materials Project file); a CIF downloaded from the Materials Project, COD or ICSD can be loaded directly.</div>
+      <div class="divider"></div>
+      <h2>Code &amp; sources</h2>
+      <ul class="source-list">
+        <li>Library: <code>python/src/xray/toolbox</code> — modules <code>cif</code>, <code>crystal</code>, <code>formfactors</code>, <code>xrd</code>, <code>units</code>, <code>sources</code>; install with <code>pip install -e python</code>. This page runs the same code with <a href="https://pyodide.org/" target="_blank" rel="noopener">Pyodide</a>.</li>
+        <li>D. Waasmaier &amp; A. Kirfel, <em>Acta Cryst.</em> A51, 416 (1995); C. T. Chantler, <em>J. Phys. Chem. Ref. Data</em> 24, 71 (1995); both as tabulated in <a href="https://github.com/xraypy/XrayDB" target="_blank" rel="noopener">XrayDB</a> (CC0).</li>
+        <li>P. Thompson, D. E. Cox &amp; J. B. Hastings, <em>J. Appl. Cryst.</em> 20, 79 (1987) — pseudo-Voigt width mixing.</li>
+        <li>Characteristic wavelengths: J. A. Bearden, <em>Rev. Mod. Phys.</em> 39, 78 (1967); <em>International Tables for Crystallography</em> Vol. C.</li>
+        <li>CIF format: <a href="https://www.iucr.org/resources/cif" target="_blank" rel="noopener">IUCr CIF</a>; structures: <a href="https://next-gen.materialsproject.org/" target="_blank" rel="noopener">Materials Project</a>, <a href="https://www.crystallography.net/cod/" target="_blank" rel="noopener">Crystallography Open Database</a>.</li>
       </ul>
     </div>
   </section>
@@ -562,6 +681,8 @@
 <script src="js/widgets/converter.js"></script>
 <script src="js/widgets/periodic-table.js"></script>
 <script src="js/widgets/q-converter.js"></script>
+<script src="js/xray-py.js"></script>
+<script src="js/widgets/xrd-simulator.js"></script>
 <script src="js/widgets/pdf-calculator.js"></script>
 <script src="js/widgets/penetration.js"></script>
 <script src="js/widgets/sld.js"></script>

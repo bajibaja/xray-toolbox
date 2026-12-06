@@ -17,6 +17,22 @@ Data was extracted once with a local Python script (reading the public `xraydb.s
 via `sqlite3`) into static `data/*.js` files; nothing is fetched at runtime, and no
 server-side component is required.
 
+## XRD simulator (`python/`)
+
+- Waasmaier–Kirfel f0 coefficients and Chantler f′/f″ tables are regenerated from the same
+  `xraydb.sqlite` by `python/tools/build_data.py` (`_waasmaier.py`, `data/anomalous/*.json`).
+- Built-in CIFs (`python/src/xray/toolbox/cifs/`): NaCl, CeO2, Au, LaB6, Si are textbook structures with
+  literature lattice parameters (written by `python/tools/make_cifs.py`); CsPbBr3 (Pnma) is the 293 K
+  single-crystal structure of Stoumpos et al., *Cryst. Growth Des.* 13, 2722 (2013), as redistributed by
+  the Hybrid3 database (Duke). They are **not** Materials Project downloads (the MP API needs a personal key);
+  any CIF from the Materials Project, COD or ICSD can be loaded in the tab.
+- Characteristic wavelengths: Bearden, *Rev. Mod. Phys.* 39, 78 (1967).
+
+## Fonts
+
+Computer Modern Unicode (CMU Serif / CMU Typewriter), SIL OFL 1.1, from the npm package
+`computer-modern`, vendored in `vendor/cmu/`. Equations use KaTeX's own Computer Modern fonts.
+
 KaTeX (MIT license, https://katex.org/) is vendored in `vendor/katex/` for offline
 LaTeX rendering.
 

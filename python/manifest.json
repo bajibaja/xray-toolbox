@@ -1,0 +1,22 @@
+{
+ "base": "python/src/xray/toolbox/",
+ "files": [
+  "__init__.py",
+  "_waasmaier.py",
+  "cif.py",
+  "cifs/Au.cif",
+  "cifs/CeO2.cif",
+  "cifs/CsPbBr3_Pnma.cif",
+  "cifs/LaB6.cif",
+  "cifs/NaCl.cif",
+  "cifs/Si.cif",
+  "constants.py",
+  "crystal.py",
+  "formfactors.py",
+  "sources.py",
+  "structures.py",
+  "units.py",
+  "web.py",
+  "xrd.py"
+ ]
+}
