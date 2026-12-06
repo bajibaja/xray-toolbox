@@ -442,7 +442,7 @@
       colOrder.forEach((key) => {
         const c = COLUMNS[key];
         const th = document.createElement("th");
-        if (key !== "hkl") th.className = "num";
+        th.className = "ctr";
         th.draggable = true;
         th.style.cursor = "pointer";
         th.style.userSelect = "none";
@@ -475,12 +475,28 @@
       const cmp = col.cmp || ((a, b) => a - b);
       const rows = result.reflections.filter((r) => r.I >= 0.01)
         .sort((a, b) => sortState.dir * cmp(col.get(a), col.get(b)) || a.q - b.q);
+      // numeric columns: centre the column and align every value on its decimal point
+      const dec = {};
+      colOrder.forEach((k) => {
+        if (k === "hkl") return;
+        let mi = 0, mf = 0;
+        rows.forEach((r) => { const [a, b = ""] = COLUMNS[k].text(r).split("."); mi = Math.max(mi, a.length); mf = Math.max(mf, b.length); });
+        dec[k] = { mi, mf };
+      });
+      const cell = (k, r) => {
+        const t = COLUMNS[k].text(r);
+        if (k === "hkl") return `<td class="ctr">${t}</td>`;
+        const [a, b] = t.split(".");
+        const { mi, mf } = dec[k];
+        return `<td class="ctr"><span class="dec" style="--i:${mi}ch;--f:${mf}ch"><span class="di">${a}</span>` +
+          (mf ? `<span class="dp">.</span><span class="df">${b || ""}</span>` : "") + "</span></td>";
+      };
       tbody.innerHTML = "";
       const frag = document.createDocumentFragment();
       for (const r of rows) {
         const trow = document.createElement("tr");
         trow.style.cursor = "pointer";
-        trow.innerHTML = colOrder.map((k) => `<td class="${k === "hkl" ? "" : "num"}">${COLUMNS[k].text(r)}</td>`).join("");
+        trow.innerHTML = colOrder.map((k) => cell(k, r)).join("");
         trow.addEventListener("click", () => {
           const g = groups.find((gg) => gg.members.includes(r));
           if (r.q < bounds.qlo || r.q > bounds.qhi) resetView();

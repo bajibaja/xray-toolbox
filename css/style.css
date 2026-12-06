@@ -308,6 +308,10 @@ tbody tr:hover td { background: rgba(29, 79, 145, 0.06); }
 .table-scroll { max-height: 420px; overflow: auto; }
 .table-scroll thead th { position: sticky; top: 0; background: var(--bg-panel); }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.ctr, th.ctr { text-align: center; }
+.dec { display: inline-flex; font-variant-numeric: tabular-nums; }
+.dec .di { width: var(--i); text-align: right; }
+.dec .df { width: var(--f); text-align: left; }
 .status { font-size: 15px; color: var(--text-faint); font-style: italic; }
 .status.err { color: var(--danger); font-style: normal; }
 .cif-box { margin-top: 8px; }
