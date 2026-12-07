@@ -1,0 +1,13 @@
+# Publish the static site with GitLab Pages: everything the browser needs is copied into public/.
+pages:
+  stage: deploy
+  image: alpine:latest
+  script:
+    - mkdir -p public/python
+    - cp -r index.html DATA_SOURCES.md assets css js data vendor public/
+    - cp -r python/manifest.json python/src public/python/
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
