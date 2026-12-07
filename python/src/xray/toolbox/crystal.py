@@ -59,6 +59,21 @@ class Crystal:
     def from_cif(cls, text: str) -> "Crystal":
         return cls.from_cif_data(read_cif(text))
 
+    # ------------------------------------------------------------------ deformation
+    def expanded(self, a_percent: float = 0.0, b_percent: float = 0.0, c_percent: float = 0.0) -> "Crystal":
+        """Copy of the crystal with the cell edges expanded (negative = contracted) by the given percentages.
+
+        a' = a (1 + a_percent / 100), likewise b and c.  Cell angles and fractional coordinates are unchanged
+        (affine, "clamped-ion" approximation).  Equal values give an isotropic expansion; unequal values an
+        anisotropic one, which can lower the symmetry (reflections that were equivalent then split).
+        """
+        factors = [1.0 + float(v) / 100.0 for v in (a_percent, b_percent, c_percent)]
+        if min(factors) <= 0.5 or max(factors) >= 1.5:
+            raise ValueError("lattice expansion must lie between -50 % and +50 %")
+        a, b, c, al, be, ga = self.cell
+        cell = (a * factors[0], b * factors[1], c * factors[2], al, be, ga)
+        return Crystal(cell, self.atoms, self.space_group, self.name, self.formula)
+
     # ------------------------------------------------------------------ properties
     @property
     def volume(self) -> float:

@@ -192,3 +192,33 @@ def test_manifest_is_up_to_date():
     expected = sorted(str(p.relative_to(pkg)) for p in pkg.rglob("*")
                       if p.is_file() and p.suffix in (".py", ".cif") and "__pycache__" not in p.parts)
     assert json.loads((root / "manifest.json").read_text())["files"] == expected, "run python/tools/make_manifest.py"
+
+
+def test_isotropic_lattice_expansion():
+    cr = structures.load("NaCl")
+    big = cr.expanded(1.0, 1.0, 1.0)
+    assert big.cell[:3] == pytest.approx([5.6402 * 1.01] * 3)
+    assert big.volume == pytest.approx(cr.volume * 1.01 ** 3)
+    a = xrd.simulate(cr, sources.SOURCES["Cu-Ka"], two_theta_max=70.0)["reflections"]
+    b = xrd.simulate(big, sources.SOURCES["Cu-Ka"], two_theta_max=70.0)["reflections"]
+    qa = {r["hkl"]: r for r in a}
+    for r in b:
+        if r["hkl"] in qa:                      # every q scales by 1/1.01, multiplicities are kept
+            assert r["q"] == pytest.approx(qa[r["hkl"]]["q"] / 1.01)
+            assert r["m"] == qa[r["hkl"]]["m"]
+
+
+def test_anisotropic_expansion_splits_cubic_reflections():
+    res = xrd.simulate(structures.load("NaCl").expanded(0.0, 0.0, 2.0), sources.SOURCES["Cu-Ka"], two_theta_max=40.0)
+    fam = {r["hkl"]: r for r in res["reflections"] if sorted(map(abs, r["hkl"])) == [0, 0, 2]}
+    assert set(fam) == {(2, 0, 0), (0, 0, 2)}   # cubic {200} (m = 6) splits into tetragonal 4 + 2
+    assert fam[(2, 0, 0)]["m"] == 4 and fam[(0, 0, 2)]["m"] == 2
+    assert fam[(0, 0, 2)]["d"] == pytest.approx(fam[(2, 0, 0)]["d"] * 1.02)
+
+
+def test_expansion_through_web_api():
+    cif = structures.cif_text("NaCl")
+    out = json.loads(web.simulate_xrd(cif, json.dumps({"wavelength": 1.0, "expansion": [1, 2, 3]})))
+    assert out["ok"] and out["cell"][:3] == pytest.approx([5.6402 * 1.01, 5.6402 * 1.02, 5.6402 * 1.03])
+    bad = json.loads(web.simulate_xrd(cif, json.dumps({"wavelength": 1.0, "expansion": [80, 0, 0]})))
+    assert not bad["ok"] and "expansion" in bad["error"]

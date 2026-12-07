@@ -88,6 +88,26 @@
 
     function currentSource() { return sourceSel.value !== "custom" ? sourcesById[sourceSel.value] : null; }
 
+    // lattice expansion: one value (isotropic) or one per cell edge (anisotropic), in percent
+    const expMode = $("xrd-exp-mode"), expIso = $("xrd-exp-iso");
+    const expAxes = ["xrd-exp-a", "xrd-exp-b", "xrd-exp-c"].map($);
+    let expansionMode = "iso";
+    function expansion() {
+      const num = (i) => parseFloat(i.value) || 0;
+      return expansionMode === "iso" ? [num(expIso), num(expIso), num(expIso)] : expAxes.map(num);
+    }
+    expMode.querySelectorAll("button").forEach((btn) => btn.addEventListener("click", () => {
+      const next = btn.dataset.mode;
+      if (next === expansionMode) return;
+      if (next === "aniso") expAxes.forEach((i) => { i.value = expIso.value; });   // start from the isotropic value
+      expansionMode = next;
+      expMode.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+      $("xrd-exp-iso-row").style.display = next === "iso" ? "" : "none";
+      $("xrd-exp-aniso-row").style.display = next === "aniso" ? "" : "none";
+      schedule();
+    }));
+    [expIso, ...expAxes].forEach((i) => i.addEventListener("input", schedule));
+
     function params() {
       const lam = XU.energyKeVToWavelengthA(ew.getKeV());
       const src = currentSource();
@@ -104,7 +124,7 @@
         instrument_fwhm: Math.max(parseFloat(instIn.value) || 0.001, 0.0005),
         two_theta_min: Math.max(ttOf(qmin), 0.05), two_theta_max: Math.min(ttOf(qmax), 175),
         b_extra: parseFloat(bIn.value) || 0, polarization: pol, anomalous: anomBox.checked,
-        n_points: 12000,
+        n_points: 12000, expansion: expansion(),
       };
       if (src && src.kind === "lab" && ka2Box.checked) p.source = src.id;
       else p.wavelength = lam;
@@ -133,7 +153,10 @@
         setStatusHTML(res.reflections.length + " reflections, λ = " + XU.formatSig(res.wavelength, 6) + " Å" + doublet + ", " + esc(res.polarization) + " polarisation.");
         const info = catalog && catalog.structures.find((s) => s.id === structSel.value);
         structInfo.innerHTML = esc(res.pattern_name || "structure") + " · " + esc(res.formula) + " · " +
-          (res.space_group ? XU.spaceGroupHTML(res.space_group) : "space group n/a") + " · <i>V</i> = " + XU.formatSig(res.volume, 5) + " Å<sup>3</sup>" +
+          (res.space_group ? XU.spaceGroupHTML(res.space_group) : "space group n/a") +
+          " · <i>a</i> = " + res.cell[0].toFixed(4) + ", <i>b</i> = " + res.cell[1].toFixed(4) + ", <i>c</i> = " + res.cell[2].toFixed(4) + " Å" +
+          " · <i>V</i> = " + XU.formatSig(res.volume, 5) + " Å<sup>3</sup>" +
+          (res.expansion.some((v) => v) ? " <strong>(expanded " + res.expansion.map((v) => (v > 0 ? "+" : "") + v).join(" / ") + " %)</strong>" : "") +
           (info ? ". " + esc(info.note) : "");
         titleEl.textContent = "Pattern — " + (res.pattern_name || "");
         buildGroups();

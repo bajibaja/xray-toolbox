@@ -416,6 +416,19 @@
         </div>
         <div class="field" id="xrd-ka2-row" style="margin-top:10px"><label><input type="checkbox" id="xrd-ka2" checked> include K<sub>α2</sub> (doublet)</label></div>
 
+        <h3>Lattice expansion</h3>
+        <div class="toggle-group" id="xrd-exp-mode" style="margin-bottom:10px">
+          <button type="button" data-mode="iso" class="active">Isotropic</button>
+          <button type="button" data-mode="aniso">Anisotropic</button>
+        </div>
+        <div class="field" id="xrd-exp-iso-row"><label for="xrd-exp-iso">Δa/a = Δb/b = Δc/c (%)</label><input type="text" id="xrd-exp-iso" inputmode="decimal" value="0"></div>
+        <div class="field-row" id="xrd-exp-aniso-row" style="display:none;margin-bottom:11px">
+          <div class="field"><label for="xrd-exp-a">Δa/a (%)</label><input type="text" id="xrd-exp-a" inputmode="decimal" value="0"></div>
+          <div class="field"><label for="xrd-exp-b">Δb/b (%)</label><input type="text" id="xrd-exp-b" inputmode="decimal" value="0"></div>
+          <div class="field"><label for="xrd-exp-c">Δc/c (%)</label><input type="text" id="xrd-exp-c" inputmode="decimal" value="0"></div>
+        </div>
+        <div class="status">Negative values compress the cell.</div>
+
         <h3>Line width</h3>
         <div class="field"><label for="xrd-size">Crystallite size (nm)</label><input type="text" id="xrd-size" inputmode="decimal" value="40"></div>
         <div class="field-row">
@@ -475,6 +488,9 @@
       <div class="katex-block">\[ \mathrm{LP}(\theta)=\frac{1+\cos^{2}2\theta}{\sin^{2}\theta\,\cos\theta}\ \ \text{(unpolarised, laboratory)},\qquad \frac{1}{\sin^{2}\theta\,\cos\theta}\ \ \text{(synchrotron, vertical scattering plane)}. \]</div>
       <p>Each reflection is broadened with a pseudo-Voigt profile \( \eta L + (1-\eta) G \) of common width. The width comes from the Thompson–Cox–Hastings mixing rule: a Lorentzian part from the crystallite size (Scherrer) and a Gaussian part from the instrument,</p>
       <div class="katex-block">\[ \Gamma_L = \frac{K\lambda}{D\cos\theta}, \qquad \Gamma_G = \Gamma_{\text{inst}}, \qquad \Gamma^5=\Gamma_G^5+2.69269\,\Gamma_G^4\Gamma_L+\dots+\Gamma_L^5, \qquad \eta = 1.36603\tfrac{\Gamma_L}{\Gamma}-0.47719\big(\tfrac{\Gamma_L}{\Gamma}\big)^2+0.11116\big(\tfrac{\Gamma_L}{\Gamma}\big)^3 \]</div>
+      <p>A lattice expansion (or compression) rescales the cell edges before the reflections are computed; cell angles and fractional coordinates are kept:</p>
+      <div class="katex-block">\[ a' = a\,(1+\varepsilon_a), \qquad b' = b\,(1+\varepsilon_b), \qquad c' = c\,(1+\varepsilon_c) \]</div>
+      <p>Isotropic expansion (\( \varepsilon_a=\varepsilon_b=\varepsilon_c=\varepsilon \)) moves every peak to \( q' = q/(1+\varepsilon) \). Anisotropic expansion can lower the symmetry, so that peaks which coincided split apart; the space-group symbol shown is that of the unstrained CIF.</p>
       <p>For laboratory sources the K<sub>α2</sub> line is added at its own angle with half the K<sub>α1</sub> weight.</p>
       <div class="note"><strong>Limits.</strong> Kinematic, ideal powder: no preferred orientation, absorption, microabsorption, instrumental asymmetry, strain or stacking-fault broadening, and no diffuse scattering. Relative intensities of strong low-angle peaks are reliable; for quantitative work use Rietveld software. The built-in CIFs are textbook / literature structures (CsPbBr₃ from Stoumpos <em>et al.</em> 2013, not a Materials Project file); a CIF downloaded from the Materials Project, COD or ICSD can be loaded directly.</div>
       <div class="divider"></div>

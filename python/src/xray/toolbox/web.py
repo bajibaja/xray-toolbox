@@ -44,11 +44,15 @@ def _clean(o):
 
 def simulate_xrd(cif_text: str, params_json: str) -> str:
     """Run the powder simulation.  ``params`` keys: wavelength (A) or source id, size_nm, K, instrument_fwhm,
-    two_theta_min/max, n_points, polarization, anomalous, strain_percent, b_extra."""
+    two_theta_min/max, n_points, polarization, anomalous, strain_percent, b_extra,
+    expansion ([da, db, dc] in percent: lattice expansion of a, b, c)."""
     from . import xrd
     p = json.loads(params_json)
     try:
         cr = Crystal.from_cif(cif_text)
+        expansion = [float(v) for v in p.get("expansion", (0.0, 0.0, 0.0))]
+        if any(expansion):
+            cr = cr.expanded(*expansion)
         if p.get("source") and p["source"] in sources.SOURCES:
             src = dict(sources.SOURCES[p["source"]])
         else:
@@ -62,6 +66,7 @@ def simulate_xrd(cif_text: str, params_json: str) -> str:
             anomalous=bool(p.get("anomalous", True)), strain_percent=float(p.get("strain_percent", 0.0)),
             b_extra=float(p.get("b_extra", 0.0)))
         res["pattern_name"] = cr.name
+        res["expansion"] = expansion
         res["ok"] = True
         # round big arrays to keep the JSON small
         for k, nd in (("two_theta", 4), ("q", 5), ("intensity", 3)):
